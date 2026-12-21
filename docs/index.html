@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>舞台裏セトリ｜ライブの曲順・時間管理・進行表の作り方</title>
+<meta name="description" content="持ち時間にあと1曲入るか、MCを含めて試してみよう。舞台裏セトリで曲順を組み、音響・照明用の進行表を作り、当日の押し巻きを確認する方法を紹介します。">
+<style>
+:root{--paper:#f8f7f2;--ink:#171928;--dim:#515360;--edge:#cecec7;--hot:#f45732;--mint:#adf3c5;--mono:ui-monospace,'SFMono-Regular',Consolas,monospace}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:20px}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.8 -apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;font-feature-settings:"palt" 1;letter-spacing:.025em}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:5px}
+a:hover{color:#b33313}
+button{font:inherit;color:inherit;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid #508bfa;outline-offset:4px}
+h1,h2,h3,p,ul,ol{margin:0}
+h1,h2,h3{line-height:1.4;letter-spacing:-.035em;text-wrap:balance}
+.wrap{width:min(1140px,90%);margin:auto}
+header{border-bottom:1px solid var(--edge)}
+.top,.brand,nav,.btn,.line,.tag,.control,.bar,.foot{display:flex;align-items:center}
+.top,.line,.foot{justify-content:space-between}
+.top{min-height:82px;gap:18px}
+.brand{gap:10px;font-size:21px;font-weight:850;text-decoration:none;letter-spacing:-.05em}
+.brand svg{width:35px;height:35px}
+nav{gap:30px;font-size:14px;font-weight:650}
+nav a{text-decoration:none}
+.btn{display:inline-flex;justify-content:center;gap:25px;text-decoration:none;font-size:16px;font-weight:700;border-radius:8px;background:var(--ink);color:white;min-height:55px;padding:10px 23px;letter-spacing:.02em}
+.btn:hover{background:#393b50;color:white}
+.btn span{font-size:21px;line-height:1}
+.top .btn{min-height:44px;font-size:14px;gap:14px;padding:7px 17px}
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:6%;align-items:center;padding:76px 0 84px}
+.tag{gap:10px;font:700 12px/1.4 var(--mono);letter-spacing:.12em}
+.tag:before{content:'';width:22px;height:4px;background:var(--hot)}
+h1{margin:24px 0;font-size:clamp(58px,6.7vw,96px);font-weight:900;line-height:1.1;letter-spacing:-.08em}
+h1 span{color:var(--hot)}
+.lead{max-width:27em;color:#41414d;font-size:clamp(16px,1.36vw,19px);line-height:1.9;font-weight:500;letter-spacing:.035em}
+.try{margin:28px 0 10px}
+.note{font-size:14px;color:var(--dim);line-height:1.65}
+.board{position:relative;isolation:isolate;border-radius:20px;padding:30px 34px;background:#191b2a;color:#fff;box-shadow:0 18px 32px -20px #1c163e66;overflow:hidden}
+.board:before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at right top,#434c773b,transparent 68%);z-index:-1}
+.board .tag{color:var(--mint);font-size:12px}
+.board .tag:before{background:var(--mint);border-radius:100%;width:8px;height:8px}
+.board .time{color:#d9dbe6;font-size:14px;font-weight:600}
+.meters{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0 16px}
+.meters p{font-size:14px;font-weight:700}
+.meters b{display:block;font:700 clamp(32px,4.7vw,60px)/1.15 var(--mono);letter-spacing:-.065em}
+#margin{color:var(--mint)}
+#margin.over{color:#ff967a}
+.bar{height:13px;gap:3px;border-radius:4px;overflow:hidden;margin-bottom:24px}
+.bar i{display:block;height:100%;background:#a7afff;flex-basis:0}
+.bar i[hidden]{display:none}.bar i:first-child{background:#85879b}
+.bar .mc{background:#ffc473}
+.bar .plus{background:#fb9278}
+.bar .free{background:#3f435a}
+.board button{background:transparent;border:1px solid #65677b;border-radius:7px;font-size:15px;font-weight:bold;min-height:44px;padding:5px 12px}
+.board button:not(:disabled):hover{background:#36394d}
+.board button[aria-pressed=true]{background:var(--mint);border-color:var(--mint);color:#15241b}
+.item{padding:12px 0;border-top:1px solid #3d4053;gap:8px;font-size:15px}
+.item strong{margin-right:auto}
+.item .digits{font:600 17px var(--mono)}
+.control{gap:10px}
+.control button{width:44px;font-size:21px}
+.control .digits{min-width:52px;text-align:center}
+#reset{border:0;color:#d1d4e4;font-size:14px;padding:0 3px;text-decoration:underline;text-underline-offset:4px}
+.tip{margin-top:6px;gap:16px;font-size:14px;color:#d1d4e4;line-height:1.55}
+.tip button{flex-shrink:0}
+.section{padding:68px 0 78px;border-top:1px solid var(--edge)}
+h2{font-size:clamp(29px,3.05vw,42px);margin:12px 0 34px}
+h3{font-size:22px;margin:16px 0 10px}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:4%;list-style:none;padding:0}
+.cols p,.copy,details p{color:var(--dim)}
+.num{font:600 16px var(--mono);letter-spacing:.06em;border-bottom:2px solid var(--ink);padding:0 0 12px;display:block}
+.num em{font-style:normal;color:#b13416;float:right;font-size:13px;letter-spacing:.05em}
+.split{display:grid;grid-template-columns:35% 1fr;gap:6%}
+.split h2{margin-bottom:16px}
+.split .copy{max-width:26em}
+.modes h3{margin:0 0 7px;font-size:19px}
+.modes article{padding:22px 0;border-top:1px solid var(--edge)}
+.modes article:first-child{padding-top:0;border:0}
+.modes article:last-child{padding-bottom:0}
+.modes p{color:var(--dim)}
+.modes ul{padding-left:1.35em;margin:10px 0;color:var(--dim)}
+.modes li::marker{color:var(--hot)}
+.sample{margin-top:18px;padding:20px 22px;background:#e9ece8;border-radius:10px}
+.sample p{font-size:15px;color:var(--ink)}
+.sample strong{display:block;margin-bottom:8px;font-size:14px}
+details{border-top:1px solid var(--edge)}
+details:last-child{border-bottom:1px solid var(--edge)}
+summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:20px;cursor:pointer;font-weight:700;padding:19px 0;line-height:1.6}
+summary::-webkit-details-marker{display:none}
+summary:after{content:'＋';font-size:20px}
+details[open] summary:after{content:'−'}
+details p{padding:0 2em 20px 0}
+.end{background:var(--ink);color:#fff;padding:54px 0}
+.end h2{margin:0 0 8px;font-size:clamp(26px,2.7vw,36px)}
+.end p{color:#d2d4de;font-size:15px}
+.end .btn{background:var(--mint);color:var(--ink);flex-shrink:0}
+.end .btn:hover{background:white}
+.foot{font-size:14px;padding:25px 0;gap:18px;flex-wrap:wrap}
+@media(max-width:940px){.board{padding:24px}.hero{gap:4%}.item{font-size:14px}.split{grid-template-columns:32% 1fr;gap:4%}nav{gap:18px}.cols{gap:3%}.cols h3{font-size:20px}}
+@media(max-width:790px){.top{min-height:68px}.brand{font-size:19px}.brand svg{width:30px;height:30px}nav a:not(.btn){display:none}.hero,.split,.cols{grid-template-columns:1fr;gap:32px}.hero{padding:42px 0 48px}.lead,.split .copy{max-width:none}h1{font-size:clamp(38px,10.2vw,72px);margin:18px 0}h1 br{display:none}.tag{font-size:11px}.wrap{max-width:580px}.meters b{font-size:clamp(38px,10vw,60px)}.section{padding:44px 0 50px}.end{padding:40px 0}.end .line{display:block}.end .btn{margin-top:24px}.split h2{margin-bottom:8px}.try{margin:22px 0 10px}h2{margin-bottom:24px}.top .btn{padding:6px 12px;gap:8px}.note{font-size:14px}.foot{gap:12px}}
+@media(max-width:440px){.board{padding:20px 17px;border-radius:14px}.top .btn{font-size:13px}.top{gap:7px}.brand{gap:6px}.meters{gap:12px}.item .digits{font-size:15px}.control{gap:4px}.board button{padding:6px 9px}.board .tag{font-size:10px}.board .time,.tip{font-size:13px}.tip{gap:8px}.hero{padding-top:32px}.sample{padding:16px}}
+@media(max-width:360px){.brand{font-size:16px}.brand svg{width:24px}.top .btn{padding:6px 9px}.board{padding:18px 13px}h1{font-size:34px}.item{font-size:13px}.meters b{font-size:34px}.control{gap:0}.board .tag{letter-spacing:.03em}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header><div class="wrap top">
+<a class="brand" href="#top" aria-label="舞台裏セトリ 先頭へ"><svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#191b2a"/><path d="M8 15v6M13 9v18M18 13v10M23 7v22M28 15v6" stroke="#adf3c5" stroke-width="2.8" stroke-linecap="round"/></svg>舞台裏セトリ</a>
+<nav aria-label="メイン"><a href="#guide">使い方</a><a href="#roles">役割別ガイド</a><a href="#faq">よくある質問</a><a class="btn" href="https://cubelic-fan.com/backstage/">アプリを開く <span aria-hidden="true">↗</span></a></nav>
+</div></header>
+<main id="top">
+<div class="wrap">
+<section class="hero" aria-labelledby="title">
+<div><div class="tag" lang="en">BACKSTAGE SETLIST</div>
+<h1 id="title">あと1曲、<br>入る<span>？</span></h1>
+<p class="lead">曲順を組みながら、MCやSEを含めて持ち時間を確認。決めたセトリが、そのまま音響・照明スタッフの進行表になります。</p>
+<a class="btn try" href="https://cubelic-fan.com/backstage/">舞台裏セトリを開く <span aria-hidden="true">↗</span></a>
+<p class="note">初めての方は「原宿眠眠のデモを試す」へ。<br>Googleログインなしで試せます。</p></div>
+<div class="board" aria-label="持ち時間の計算例">
+<div class="line"><span class="tag">試せる時間計算</span><span class="time">持ち時間　30:00</span></div>
+<div class="meters" aria-live="polite" aria-atomic="true"><p>合計<b id="total">26:25</b></p><p id="margin"><span id="label">余裕</span><b id="slack">03:35</b></p></div>
+<div class="bar" aria-hidden="true"><i style="flex-grow:30"></i><i style="flex-grow:260"></i><i style="flex-grow:235"></i><i class="mc" id="mcbar" style="flex-grow:120"></i><i style="flex-grow:245"></i><i style="flex-grow:230"></i><i style="flex-grow:235"></i><i style="flex-grow:230"></i><i class="plus" id="extra" hidden></i><i class="free" id="free" style="flex-grow:215"></i></div>
+<div class="line item"><strong>SE ＋ 6曲</strong><span class="digits">24:25</span></div>
+<div class="line item"><strong>MCの合計</strong><div class="control"><button id="less" aria-label="MCを30秒短くする">−</button><span class="digits" id="mc">02:00</span><button id="more" aria-label="MCを30秒長くする">＋</button></div></div>
+<div class="line item"><strong>追加曲　<span class="digits">03:45</span></strong><button id="add" aria-pressed="false">＋ 1曲追加</button></div>
+<div class="line tip"><span id="hint" role="status">1曲追加して、MCを30秒短くしてみよう。</span><button id="reset">最初に戻す</button></div>
+<noscript>時間を変更するにはJavaScriptを有効にしてください。</noscript>
+</div>
+</section>
+<section class="section" id="guide"><div class="tag">HOW TO USE</div><h2>曲順を決めて、ステージへ。</h2>
+<ol class="cols">
+<li><span class="num">01 <em>準備</em></span><h3>持ち時間に合わせる</h3><p>公演の持ち時間を入力し、曲とMCを追加します。進行表の「余裕」は予定どおりに進んだ場合に余る時間です。超過したら、MCの長さや曲数を調整しましょう。</p></li>
+<li><span class="num">02 <em>リハーサル</em></span><h3>スタッフに進行表を渡す</h3><p>「詳細列」でTrack番号や音響・照明の指示を確認。「配布表」で宛先を選び、「PDFを作る」を押します。公演名と曲順を確認してから必要な相手に渡します。</p></li>
+<li><span class="num">03 <em>本番</em></span><h3>今の曲と次の曲を追う</h3><p>「ライブ当日」で本番開始時に計測を始めます。曲やMCの開始時にその行をタップすると、今の曲と次の曲、予定からの押し・巻き、終演見込みを確認できます。</p></li>
+</ol></section>
+<section class="section split" id="roles">
+<div><div class="tag">WORKFLOW</div><h2>使う人に合わせて<br>画面を選ぶ。</h2><p class="copy">公演履歴からモードを切り替えられます。変わるのは表示する機能です。Googleの共有権限は変わりません。</p></div>
+<div class="modes">
+<article><h3>アーティスト</h3><p>曲を並べて、MCを入れ、合計時間を確認。スマホではカードの取っ手を長押しして移動できます。初めてなら「操作ガイド・練習」で、実際の公演を変えずに試せます。</p></article>
+<article><h3>運営・制作</h3><p>Track番号や演出のきっかけを確認し、スタッフ共通・アーティスト・音響・照明の4種類の進行表を作れます。変更があればPDFを作り直し、配布前に最新版を確認します。</p></article>
+<article><h3>Muse・検証</h3><p>外部のAIアシスタント「Muse」を利用する場合は、次のような作業を依頼できます。</p>
+<ul><li>持ち時間と必須曲をもとに曲順を提案する</li><li>曲順とMCを一括入力するための下書きを作る</li><li>保存前の差分やシート照合の結果を整理する</li><li>配布前の確認項目や終演後の投稿文をまとめる</li></ul>
+<div class="sample"><strong>Museへの依頼例</strong><p>「持ち時間は30分。SEは30秒、MCは合計2分です。次に渡す曲名と演奏時間から、1分以上の余裕が残る曲順を2案作ってください。提案だけで、保存や共有はしないでください。」</p></div></article>
+</div></section>
+<section class="section split" id="faq"><div><div class="tag">FAQ</div><h2>よくある質問</h2></div>
+<div>
+<details open><summary>Googleにログインすると、アプリ作成者にもセトリが見えますか？</summary><p>ログインだけで作成者に閲覧権限が付くことはありません。シートの内容は端末とGoogleの間で直接読み書きします。すでに共有した相手は閲覧できるので、非公開で使う場合はGoogleドライブの共有設定も確認してください。</p></details>
+<details><summary>Google連携は必須ですか？</summary><p>端末だけでも編集やPDF作成ができます。端末の下書きはシートへ保存するまでGoogleに反映されません。端末やブラウザを変える前にバックアップを取ってください。</p></details>
+<details><summary>会場で電波が入らなくても使えますか？</summary><p>事前に使う端末で公演を開き、「ライブ前チェック」でオフライン準備を確認してください。準備が完了していれば、端末に保存した進行表の編集やPDF作成ができます。Googleとの照合や保存には通信が必要です。</p></details>
+<details><summary>Museに自動で公演データが送られますか？</summary><p>モードを切り替えるだけでMuseにデータは送られません。文章やファイルを渡したり、ブラウザ操作を任せたりすると、その範囲の情報をMuseが扱います。未公開情報の扱いを確認し、本番保存や外部共有は人が最終確認してください。</p></details>
+</div></section>
+</div>
+<section class="end"><div class="wrap line"><div><h2>まずは、1曲動かしてみよう。</h2><p>デモで曲順を変え、余裕時間と進行表を確認できます。</p></div><a href="https://cubelic-fan.com/backstage/" class="btn">アプリを開く <span aria-hidden="true">↗</span></a></div></section>
+</main>
+<footer class="wrap foot"><strong>舞台裏セトリ</strong><a href="https://cubelic-fan.com/backstage/privacy/">Google連携とプライバシーポリシー ↗</a></footer>
+<script>
+const el=id=>document.getElementById(id);
+const fmt=n=>[Math.floor(n/60),n%60].map(v=>String(v).padStart(2,'0')).join(':');
+let mc=120,extra=false;
+function render(){
+ const t=1465+mc+(extra?225:0),left=1800-t;
+ el('mc').textContent=fmt(mc);
+ el('less').disabled=mc===0;el('more').disabled=mc===1800;
+ el('total').textContent=fmt(t);el('slack').textContent=fmt(Math.abs(left));
+ el('label').textContent=left<0?'超過':'余裕';
+ el('margin').classList.toggle('over',left<0);
+ el('mcbar').style.flexGrow=mc;el('mcbar').hidden=!mc;
+ el('free').style.flexGrow=Math.max(0,left);el('free').hidden=left<=0;
+ el('extra').hidden=!extra;el('extra').style.flexGrow=extra?225:0;
+ el('add').textContent=extra?'追加曲を外す':'＋ 1曲追加';el('add').setAttribute('aria-pressed',String(extra));
+ el('hint').textContent=left<0?'あと'+fmt(-left)+'短くすると時間内に収まります。':left===0?'持ち時間ぴったりです。':extra?'追加曲を含めて時間内に収まります。':mc===120?'1曲追加して、MCを30秒短くしてみよう。':'MCと曲数を変えて試せます。';
+}
+el('less').onclick=()=>{mc=Math.max(0,mc-30);render()};
+el('more').onclick=()=>{mc=Math.min(1800,mc+30);render()};
+el('add').onclick=()=>{extra=!extra;render()};
+el('reset').onclick=()=>{mc=120;extra=false;render()};
+render();
+</script>
+</body>
+</html>
