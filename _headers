@@ -1,0 +1,11 @@
+# Backstage loads Google identity and file selection only on request.
+/backstage/
+  Content-Security-Policy: default-src 'none'; script-src https://cubelic-fan.com/backstage/ https://cubelic-fan.pages.dev/backstage/ https://*.cubelic-fan.pages.dev/backstage/ http://127.0.0.1:*/backstage/ http://localhost:*/backstage/ https://accounts.google.com/gsi/client https://apis.google.com https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: https://*.gstatic.com https://*.googleusercontent.com; font-src 'self'; connect-src 'self' https://accounts.google.com/gsi/ https://sheets.googleapis.com https://apis.google.com; frame-src https://accounts.google.com https://docs.google.com https://drive.google.com https://*.googleusercontent.com; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+  X-Robots-Tag: noindex
+
+/backstage/privacy/
+  Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+  Referrer-Policy: no-referrer
+  X-Content-Type-Options: nosniff

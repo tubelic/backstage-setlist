@@ -1,0 +1,2516 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#4f46e5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="舞台裏セトリ" />
+  <title>セットリストPWA（舞台裏版） | cubelic-fan.com</title>
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="robots" content="noindex" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <link rel="icon" href="./icon-192.png" />
+  <link rel="stylesheet" href="./style.css?release=v51" />
+  <script defer src="./app.js?release=v51"></script>
+  <style>
+    body {
+      font-family: system-ui, 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
+    }
+
+    /* スクロールバーをすっきりさせる */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* Excel風テーブルの入力フォーカス */
+    .excel-input {
+      width: 100%;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 4px;
+      padding: 4px 6px;
+      font-size: 0.875rem;
+      transition: border-color 0.15s, background-color 0.15s;
+    }
+    .excel-input:hover {
+      border-color: #cbd5e1;
+      background-color: #f8fafc;
+    }
+    .excel-input:focus {
+      outline: none;
+      border-color: #4f46e5;
+      background-color: #ffffff;
+      box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.15);
+    }
+
+    /* スマホ横スクロール時の左列固定（曲名フリーズペイン） */
+    .sticky-col {
+      position: sticky;
+      left: 0;
+      z-index: 10;
+      box-shadow: 2px 0 6px -2px rgba(15, 23, 42, 0.08);
+    }
+    thead .sticky-col {
+      z-index: 20;
+    }
+
+    /* 通常モードは曲名・時間・区分・削除だけを表示し、詳細列は任意で展開 */
+    .table-compact .col-detail {
+      display: none;
+    }
+    /* スマホ表示での日付入力欄はみ出し防止（iOS Safari / Android Chrome対策） */
+    input[type="date"] {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    /* A4横 印刷用スタイル */
+    @media print {
+      @page {
+        size: A4 landscape;
+        margin: 10mm;
+      }
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #print-sheet-wrapper {
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        max-width: 100% !important;
+        width: 100% !important;
+      }
+      #print-area {
+        display: block !important;
+      }
+      table.handout-table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      table.handout-table th,
+      table.handout-table td {
+        border: 1px solid #334155 !important;
+      }
+    }
+    #editor-table {table-layout:fixed; min-width:1200px}
+    #editor-table th:nth-child(2) {width: 82px}
+    #editor-table th:nth-child(3) {width: 80px}
+    @media(max-width:767px) {
+      #editor-table.table-compact {min-width: 800px}
+      #editor-table th:first-child {width: 166px}
+      body > nav {padding-bottom: env(safe-area-inset-bottom)}
+      main {padding-bottom: calc(6rem + env(safe-area-inset-bottom)) !important}
+      #print-sheet-wrapper {padding: 12px}
+      .handout-table {min-width: 680px}
+    }
+    @media(min-width:768px) and (max-width:1150px) {
+      header a, header #artist-name-input {display:none !important}
+      header .nav-tab {font-size:12px; padding-inline:6px}
+    }
+    @media print {
+      body, body > .flex-1, main {display:block !important; padding:0 !important; min-height:0 !important; overflow:visible !important}
+      .tab-panel:not(#tab-handout), #toast, #print-area > :last-child {display:none !important}
+      #tab-handout {display:block !important}
+      #print-area .overflow-x-auto {overflow:visible}
+      .handout-table {table-layout:fixed; min-width:0; font-size:10pt; line-height:1.25}
+      .handout-table :is(td, th) {padding: 4px 6px; overflow-wrap:anywhere}
+      .handout-table tr {break-inside:avoid}
+    }
+    #timeline-bar {overflow-x:auto; scrollbar-width:thin}
+    #timeline-bar > div {container-type:inline-size; padding:0; min-width:20px}
+    #timeline-bar > .bar-special {min-width:25px}
+    #timeline-bar > .bar-special-other {min-width:36px}
+    .row-label {display:inline-block; min-width:1.5rem; padding:2px 4px; text-align:center; font:700 11px/1.35 ui-monospace,monospace; color:#334155; background:#f1f5f9; border-radius:6px; white-space:nowrap}
+    #editor-mobile-list .row-label {padding:4px 6px; font-size:12px}
+    .row-label[data-label="MC"] {background:#d1fae5; color:#065f46}
+    .row-label[data-label="SE"] {background:#fef3c7; color:#92400e}
+    .row-label[data-label="EC"] {background:#ffe4e6; color:#9f1239}
+    .type-picker {display:inline-flex; align-items:center; gap:4px; padding:4px; position:relative; font-size:12px; color:#475569; font-weight:600}
+    .type-picker::after {content:"▾"; color:#64748b}
+    .type-picker select {position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer}
+    .type-picker:focus-within {outline:2px solid #6366f1; border-radius:6px}
+    #btn-view-table,#btn-view-card {min-height:34px; font-size:12px}
+    @media(min-width:768px) {
+      #editor-mobile-list:not(.hidden) {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr)); gap:12px; padding:14px; align-items:start}
+      #editor-mobile-list > [data-row-id] {min-width:0; border:1px solid #e2e8f0; border-radius:12px; box-shadow:0 1px 2px #0f172a08}
+    }
+    @media(min-width:1024px) {
+      #sidebar {position:sticky; top:57px; height:calc(100dvh - 57px); align-self:flex-start; z-index:25}
+      body:has(#update-notice:not([hidden])) #sidebar {top:105px; height:calc(100dvh - 105px)}
+    }
+    #app-release {display:flex; align-items:center; justify-content:space-between; gap:6px; padding-bottom:6px; border-bottom:1px solid #e2e8f0}
+    #app-version {color:#334155; font-size:12px}
+    #setlist-actions {display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:12px}
+    #setlist-actions button,.muse-dialog button {padding:8px 12px; border-radius:8px; font-weight:600; font-size:13px; background:white; color:#4338ca; border:1px solid #c7d2fe}
+    #setlist-actions button:hover,.muse-dialog button:hover {background:#eef2ff}
+    #setlist-actions button:disabled,.muse-dialog button:disabled,#btn-save-event:disabled,#btn-sheets-push:disabled {opacity:.55; cursor:default}
+    #setlist-check,#report-result {white-space:pre-wrap; overflow-wrap:anywhere; margin-top:8px; padding:10px 12px; border-radius:8px; font-size:13px; background:#ecfdf5; color:#065f46}
+    #setlist-check[data-result="error"],#report-result[data-result="error"] {background:#fff1f2; color:#9f1239}
+    #setlist-check[data-result="pending"] {background:#fffbeb; color:#92400e}
+    #setlist-check[data-result="busy"] {background:#e0f2fe; color:#075985}
+    .muse-dialog {margin:auto; width:min(680px,94vw); max-height:90dvh; padding:18px; border:0; border-radius:16px; color:#1e293b; text-align:left}
+    .muse-dialog::backdrop {background:rgba(15,23,42,.5)}
+    .muse-dialog textarea {width:100%; height:min(46vh,420px); padding:10px; border:1px solid #cbd5e1; border-radius:8px; background:#f8fafc; font:14px/1.65 ui-monospace,monospace; white-space:pre; tab-size:4}
+    .muse-dialog p {font-size:13px; margin:10px 0; overflow-wrap:anywhere}
+    .muse-dialog .primary {background:#4338ca; color:white}
+    .muse-dialog button.primary:hover {background:#3730a3}
+    #report-input {height:min(23vh,190px)}
+    #report-result {max-height:31dvh; overflow:auto; line-height:1.7; margin-bottom:4px}
+    .report-actions {display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:10px}
+    #btn-close-report {margin-left:auto}
+    .preview-grid {display:grid; grid-template-columns:2em 2.6em 3.4em minmax(0,1fr) 3.6em; align-items:center; column-gap:4px; padding:7px 3px; border-bottom:1px solid #e2e8f0; background:white; color:#1e293b; font-size:13px; font-variant-numeric:tabular-nums}
+    .preview-grid > :nth-child(-n+3) {text-align:center}
+    .preview-grid > :last-child {text-align:right}
+    .preview-grid > :nth-child(4) {overflow-wrap:anywhere}
+    .preview-grid .preview-number {font-weight:700; color:#4338ca}
+    .preview-grid[data-type=MC] {background:#ecfdf5; color:#065f46}
+    .preview-grid[data-type=SE] {background:#fffbeb; color:#92400e}
+    .preview-grid[data-type=EC] {background:#fff1f2; color:#9f1239}
+    .preview-heading {color:#475569; font-weight:600; background:#f1f5f9; border-radius:7px 7px 0 0}
+    @media(max-width:480px) {
+      .preview-grid {font-size:12px; grid-template-columns:1.6em 2.1em 3em minmax(0,1fr) 3em; column-gap:3px; padding:7px 0}
+    }
+    @media(max-width:640px) {
+      .muse-dialog {padding:14px}
+      .muse-dialog textarea {font-size:16px; white-space:pre-wrap; overflow-wrap:anywhere; tab-size:2}
+      #setlist-actions {gap:6px}
+      #setlist-actions button {padding:10px 8px}
+      .muse-dialog button {min-height:44px}
+    }
+    @media(max-width:520px) {
+      #setlist-actions {display:grid; grid-template-columns:repeat(2,minmax(0,1fr))}
+      #setlist-actions button {font-size:clamp(11px,3.3vw,13px); padding:9px 2px; min-height:44px}
+      #setlist-actions #btn-report-check:nth-last-child(2):has(+ [hidden]) {grid-column:1/-1}
+    }
+    #update-status {display:block; color:#475569; margin-top:2px}
+    #update-status[data-state="current"] {color:#047857}
+    #update-status[data-state="available"] {color:#4338ca; font-weight:700}
+    #btn-check-update {flex:none; border-radius:8px; background:white; border:1px solid #c7d2fe; padding:8px 10px; color:#4338ca; font-size:12px; font-weight:600}
+    #btn-check-update:disabled {color:#64748b; border-color:#e2e8f0}
+    #update-notice:not([hidden]) {display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:6px 12px; padding:6px 12px; background:#eef2ff; color:#312e81; font-size:13px}
+    #update-notice button {min-height:36px; padding:6px 12px; font-weight:600; border-radius:8px}
+    #btn-update {background:#4338ca; color:white}
+    #btn-update:disabled {opacity:.6}
+    #btn-update-sidebar {width:100%; padding:9px; font-size:13px; font-weight:600; border-radius:8px; color:#3730a3; background:#e0e7ff}
+    #timeline-bar::after {content:""; flex:0 0 var(--remaining,0%)}
+    #timeline-bar .bar-title {display:none}
+    @container (min-width: 100px) {
+      #timeline-bar .bar-number {padding-left:4px}
+      #timeline-bar .bar-title {display:block; padding-inline:4px; overflow:hidden; text-overflow:ellipsis}
+    }
+    #timeline-bar .bg-amber-400, #timeline-bar .bg-emerald-400 {color:#1e293b}
+    @media print {
+      #print-area > div:nth-child(2) {margin-top:8px}
+      #print-area:has(#ho-tbody tr:nth-child(15)) .handout-table {font-size:9pt}
+      #print-area:has(#ho-tbody tr:nth-child(15)) :is(th,td) {padding-block:2px}
+    }
+    #sheets-modal button:disabled {opacity:.5; cursor:wait}
+    #sheets-modal button {min-height:40px}
+    #sheets-modal [hidden] {display:none}
+    #g-sync-status {white-space:pre-line; overflow-wrap:anywhere}
+    #g-connected-file {overflow-wrap:anywhere}
+    .picker-dialog, .picker-dialog-bg {z-index:1000}
+    .picker-dialog {z-index:1001}
+    #sync-bar {padding:.5rem .8rem; font-size:.8rem; color:#3730a3; background:#eef2ff; overflow-wrap:anywhere}
+    #sync-bar[data-pending="true"] {background:#fef3c7; color:#92400e}
+    #sync-bar[data-phase="checking"] {background:#e0f2fe; color:#075985}
+    #btn-open-sheets {padding-inline:7px; gap:5px}
+    #destination {font-weight:700; padding:2px 6px; border-radius:5px; font-size:12px}
+    #destination[data-kind="local"] {color:#1d4ed8; background:#dbeafe}
+    #destination[data-kind="unset"] {color:#334155; background:#e2e8f0}
+    #destination[data-kind="production"] {color:#9f1239; background:#ffe4e6}
+    #destination[data-kind="test"] {color:#065f46; background:#d1fae5}
+    @media(max-width:420px) {#btn-open-sheets {font-size:11px; gap:3px; padding-inline:5px} #destination {font-size:11px; padding-inline:4px}}
+    .profile-fields {display:flex; gap:8px; flex-wrap:wrap; align-items:end; font-size:12px}
+    .profile-fields label:first-child {flex:1 1 150px; min-width:0}
+    .profile-fields input,.profile-fields select {display:block; background:white; width:100%; margin-top:4px; border:1px solid #cbd5e1; border-radius:7px; min-height:40px; padding:6px; font-size:16px}
+    .profile-fields button {background:#4338ca; color:white; font-weight:600; border-radius:7px; padding:8px 12px}
+    .cue-counts {color:#475569; font-size:12px; font-weight:600; line-height:1.8; overflow-wrap:anywhere}
+    #ai-parse-badge {white-space:normal; min-width:0; overflow-wrap:anywhere}
+    #report-input {height:min(17dvh,160px)}
+    #report-drop {padding:10px; display:flex; flex-wrap:wrap; align-items:center; gap:8px; font-size:12px; color:#475569; border:1px dashed #a5b4fc; background:#eef2ff; border-radius:10px; margin-bottom:10px; overflow-wrap:anywhere}
+    #muse-report.dragging #report-drop {border:2px solid #4338ca; background:#e0e7ff}
+    .proof:not([hidden]) {display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; align-items:center; font-size:12px}
+    .proof > strong {flex-basis:100%; color:#475569}
+    .proof button {font-size:12px; padding:8px; border:1px solid #c7d2fe; background:white; border-radius:8px; color:#4338ca; font-weight:600}
+    .proof button:hover {background:#eef2ff}
+    .proof textarea {width:100%; height:8rem; padding:8px; color:#1e293b; border:1px solid #cbd5e1; border-radius:6px; font-size:16px}
+    .guard {max-width:490px}
+    .guard h2 {font-weight:700; font-size:17px}
+    #save-target {white-space:pre-line; line-height:1.8}
+    #profile-notice {color:#92400e; font-size:12px; font-weight:600}
+    .guard .review {white-space:pre-wrap; border-radius:10px; background:#f1f5f9; padding:12px; line-height:1.8}
+    .guard .report-actions {justify-content:flex-end}
+    #save-guard .primary {background:#be123c}
+    .risk-note {padding:10px 12px; border-radius:8px; color:#9f1239; background:#fff1f2; border-left:4px solid #e11d48; font-weight:600; overflow-wrap:anywhere}
+    #profile-result, #draft-summary, #g-connected-file {white-space:pre-line; overflow-wrap:anywhere}
+    #profile-result {font-size:13px; color:#065f46; font-weight:600}
+    #profile-result[data-error="true"] {color:#9f1239}
+    .proof details {flex:1 0 100%; min-width:0; max-width:100%; border:1px solid #cbd5e1; border-radius:8px; background:white}
+    .proof summary {padding:10px; cursor:pointer; font-weight:600; color:#334155}
+    .proof pre, #last-diff, #draft-summary, .guard .review {font-size:13px; line-height:1.7; font-family:inherit; white-space:pre-wrap; overflow-wrap:anywhere; word-break:normal}
+    .proof pre, #last-diff {font-size:13px; max-height:42dvh; overflow:auto; padding:10px; background:#f8fafc; user-select:text; color:#1e293b}
+    .proof pre[data-json] {font-family:ui-monospace,monospace}
+    #draft-tools {border-radius:12px; border:1px solid #cbd5e1; padding:12px; display:grid; gap:8px; background:white; color:#334155; font-size:13px; margin-top:12px}
+    #draft-tools[hidden], #draft-tools [hidden], #sync-bar [hidden] {display:none!important}
+    #draft-tools button,#btn-draft {padding:8px 10px; border-radius:8px; font-size:13px; font-weight:600; color:#3730a3; background:#eef2ff; border:1px solid #c7d2fe}
+    #draft-tools button:disabled {opacity:.55}
+    #btn-draft {background:white; margin-left:6px}
+    #draft-tools .tools {display:flex; flex-wrap:wrap; gap:6px}
+    #draft-tools summary {cursor:pointer; font-weight:600}
+    #ho-counts {color:#334155; font-size:12px; font-weight:600; margin-top:3px}
+    #ho-duration {font-size:12px; font-weight:600}
+    #dialog-info[hidden] {display:none}
+    .guard .report-actions {position:sticky; bottom:0; padding-block:8px; background:white}
+    @media(max-width:520px) {
+      #sheets-modal .p-5,#google-panel {padding:12px}
+      #draft-tools button,.proof button,.proof summary {min-height:44px}
+      #draft-tools .tools button {flex:auto}
+    }
+    @media print {#ho-counts,#ho-duration {font-size:9pt} #print-area > div:first-child {flex-wrap:nowrap}}
+    #duplicate-list {display:grid; gap:6px; margin:10px 0}
+    #duplicate-list button {overflow-wrap:anywhere; text-align:left}
+    #btn-reconnect {margin-left:.5rem; padding:.35rem .65rem; border-radius:.5rem; background:#4338ca; color:white; font-weight:600}
+    #btn-reconnect:disabled {opacity:.6}
+    #tab-ai-paste [hidden] {display:none !important}
+    #tab-ai-paste {overflow-wrap:anywhere}
+    #tab-ai-paste select {max-width:100%; min-width:0}
+    #tab-ai-paste .grid > div {min-width:0}
+    #tab-ai-paste.muse-mode :is(.default-ai,#ai-before-box) {display:none}
+    #tab-ai-paste.muse-mode #ai-after-box {grid-column:1/-1}
+    #tab-ai-paste.muse-mode :is(button,textarea) {min-height:42px}
+    @media(max-width:639px) {
+      #tab-ai-paste.muse-mode :is(#ai-proposal-select,#btn-ai-adopt) {width:100%; flex:auto}
+    }
+    #tab-ai-paste.muse-mode textarea {font-size:16px}
+    #draft-tools,#history-panel,#audit-list {min-width:0; overflow-wrap:anywhere}
+    #audit-list details {border-top:1px solid #e2e8f0; margin-top:8px; padding-block:6px}
+    #audit-list pre {white-space:pre-wrap; font:inherit; max-height:33dvh; overflow:auto}
+    #audit-list button {margin:6px 4px 0 0}
+    #pdf-tools {background:white; border:1px solid #cbd5e1; border-radius:12px; padding:14px; display:flex; flex-wrap:wrap; gap:12px; align-items:center; font-size:14px}
+    #pdf-tools fieldset {display:flex; flex-wrap:wrap; gap:4px 12px; flex:1 1 380px; min-width:0}
+    #pdf-tools legend {font-weight:700}
+    #pdf-tools label {display:inline-flex; align-items:center; gap:6px}
+    #pdf-tools button {background:#4338ca; color:white; font-weight:600; border-radius:9px; padding:10px 14px}
+    #pdf-tools button:disabled,#restore-next:disabled {opacity:.55}
+    #pdf-status:not(:empty) {flex-basis:100%; overflow-wrap:anywhere}
+    #pdf-tools [hidden],#print-area [hidden] {display:none!important}
+    #restore-dialog label {display:block; font-size:14px; font-weight:600; margin-block:10px}
+    #restore-dialog select,#backup-input,#pdf-tools select {border:1px solid #94a3b8; border-radius:8px; padding:8px; background:white; max-width:100%; min-height:44px}
+    #restore-dialog select,#backup-input {width:100%; display:block; margin-block:6px; font-weight:400}
+    #restore-plan {max-height:37dvh; overflow:auto}
+    @media screen and (max-width:767px) {
+      html {scroll-padding-block:95px calc(90px + env(safe-area-inset-bottom))}
+      body > header {padding-top:env(safe-area-inset-top)}
+      #editor-mobile-list [data-row-id] > div:first-child {flex-wrap:wrap; gap:6px}
+      #editor-mobile-list [data-row-id] > div:first-child > div:last-child {margin-left:auto}
+      #btn-view-card,#btn-view-table,#btn-open-dp,#btn-save-event,#btn-toggle-event-meta,
+      #tab-editor .btn-add-row,#tab-editor .type-picker {min-height:44px}
+      #editor-table .sticky-col input {min-width:0}
+      #editor-table :is([data-move],[data-delete-row]) {width:44px; height:44px; font-size:12px}
+      #pdf-tools select,#restore-dialog select {height:44px}
+      #editor-mobile-list :is([data-move],[data-delete-row]) {width:44px; height:44px}
+      #editor-mobile-list label:has([data-field=locked]),#pdf-tools label {min-height:44px}
+      :is(#editor-mobile-list,#master-mobile-list,#sheets-modal,#pdf-tools,.muse-dialog,.proof,#sync-bar) :is(button,summary) {min-height:44px}
+      body :is(input:not([type=checkbox]):not([type=radio]),textarea,select):not([type=file]) {font-size:16px!important}
+      #editor-mobile-list :is([data-field=title],[data-field=duration_sec]) {min-height:44px; padding-inline:6px}
+      #print-sheet-wrapper {padding:12px}
+      #pdf-tools button {flex:auto}
+      .muse-dialog,#sheets-modal > div {max-height:calc(var(--visible-height,100dvh) - 28px - env(safe-area-inset-bottom)); overscroll-behavior:contain; overflow-y:auto}
+      .guard .report-actions {padding-bottom:max(8px,env(safe-area-inset-bottom))}
+      #draft-tools {grid-template-columns:minmax(0,1fr)}
+    }
+    @media print {#pdf-tools {display:none!important}}
+    .release-dialog {color:#17243b; font-size:14px; padding:0 20px 18px; overflow:auto; overscroll-behavior:contain}
+    .release-dialog .dialog-bar {display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 0; position:sticky; top:0; background:white; z-index:2; border-bottom:1px solid #e2e8f0}
+    .release-dialog h2 {font-size:18px; font-weight:700}
+    .release-dialog button,.release-dialog select,.quick-tools button,#safety-open,#mobile-open {min-height:42px; padding:9px 12px; font-size:13px; line-height:1.4; border:1px solid #c7d2fe; border-radius:9px; background:white; color:#3730a3; font-weight:600}
+    .release-dialog button.primary,.quick-tools .primary {color:white; background:#4338ca; border-color:#4338ca}
+    .release-dialog button:disabled,.quick-tools button:disabled {opacity:.48; cursor:default}
+    .release-dialog button:focus-visible,.quick-tools button:focus-visible {outline:3px solid #818cf8; outline-offset:2px}
+    .release-dialog :is(button,input,pre)[hidden],.quick-tools[hidden],.quick-tools button[hidden],#proof-info[hidden] {display:none!important}
+    .release-dialog pre,#proof-info {white-space:pre-wrap; overflow-wrap:anywhere; font-family:inherit; font-size:13px; line-height:1.7; background:#f1f5f9; border-radius:10px; padding:12px; color:#334155}
+    #final-text {max-height:36dvh; overflow:auto; user-select:text}
+    #final-input {height:120px; white-space:pre-wrap; overflow-wrap:anywhere}
+    #final-result {margin-top:10px}
+    #final-result[data-ok=true],#safety-summary[data-ok=true] {background:#ecfdf5; color:#065f46}
+    #final-result[data-ok=false],#safety-summary[data-ok=false],#proof-info[data-risk=true] {background:#fffbeb; color:#92400e}
+    #safety-summary {font-size:14px; font-weight:600; padding:12px; border-radius:10px}
+    #safety-list li {display:grid; grid-template-columns:6em minmax(0,1fr); gap:10px; padding:10px 0; border-bottom:1px solid #e2e8f0; overflow-wrap:anywhere}
+    #safety-list b {color:#047857}
+    #safety-list [data-ok=false] b {color:#b45309}
+    .quick-tools {display:flex; gap:6px; flex-wrap:wrap; margin-top:10px}
+    .quick-tools button,#safety-open,#mobile-open {flex:auto; font-size:13px; padding-inline:8px}
+    #proof-info {margin-top:8px}
+    #backup-list {display:grid; gap:8px; margin-top:8px}
+    #backup-list article {padding:10px; background:#f8fafc; border-radius:10px; overflow-wrap:anywhere}
+    #backup-list p {margin:4px 0}
+    #backup-list button {margin:4px 5px 0 0}
+    #pdf-tools #pdf-preview {background:white; border:1px solid #4338ca; color:#3730a3}
+    .preview-dialog {width:min(1120px,96vw); max-width:96vw}
+    .view-scroll {margin-top:10px; background:#e2e8f0; border-radius:10px; overflow:auto; max-height:57dvh; padding:8px}
+    .view-scroll canvas,.view-scroll iframe {display:block; margin:auto; max-width:none; background:white; box-shadow:0 2px 8px #0f172a25}
+    #mobile-stage {height:65dvh; max-height:65dvh}
+    #mobile-stage iframe {height:100%; border:none}
+    #mobile-result,#pdf-dimensions {font-variant-numeric:tabular-nums; color:#475569}
+    @media screen and (max-width:767px) {
+      .release-dialog {padding:0 12px max(14px,env(safe-area-inset-bottom)); max-height:calc(var(--visible-height,100dvh) - 24px)}
+      .release-dialog :is(button,select),.quick-tools button,#safety-open,#mobile-open {min-height:44px}
+      .release-dialog .report-actions {gap:6px}
+      .release-dialog .report-actions button {flex:auto}
+      .release-dialog button {padding:8px}
+      #sheets-modal {padding:8px; height:var(--visible-height,100dvh); top:var(--visible-top,0px)}
+      body:has(input:focus,textarea:focus) > nav {visibility:hidden}
+      :is(input,textarea,select) {scroll-margin-block:64px 96px}
+      #editor-mobile-list input[data-field=duration_sec] {font-variant-numeric:tabular-nums}
+    }
+    @media screen and (max-width:1023px) {
+      body > header button,main button,main summary,#sidebar button {min-height:44px;min-width:44px}
+      #btn-toggle-sidebar {padding:12px}
+      #ed-mobile-title,#ed-mobile-meta {white-space:normal;overflow-wrap:anywhere}
+      #sidebar {overflow-y:auto}
+      #sidebar > :not(#event-list) {flex-shrink:0}
+      #sidebar #event-list {min-height:96px}
+    }
+    .full-title {display:grid;min-width:0;width:100%;grid-template-columns:minmax(0,1fr)}
+    .full-title > * {grid-area:1/1;min-width:0!important}
+    .full-title > span {align-self:center;pointer-events:none;position:relative;padding:7px 9px;color:#0f172a;font-size:14px;font-weight:600;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.45}
+    .full-title input[data-mfield=aliases] + span {font-weight:400;font-size:12px}
+    .full-title > input:focus + span,.full-title > span:empty {visibility:hidden}
+    .full-title:has(span:not(:empty)) input:not(:focus) {color:transparent!important;-webkit-text-fill-color:transparent}
+    .full-title:has(span:not(:empty)) input:not(:focus)::-webkit-calendar-picker-indicator {opacity:0}
+    .full-title input {width:100%;height:100%}
+    @media screen and (max-width:1023px){
+      #btn-view-card,#btn-view-table,#sheet-tools button,#setlist-actions button,main .quick-tools button,#btn-save-event,#btn-open-dp,#tab-editor .btn-add-row {min-height:44px}
+      #editor-table :is([data-move],[data-delete-row]) {width:44px;height:44px}
+      .full-title > span {font-size:15px}
+    }
+    .v17-tools {display:grid;grid-template-columns:1fr 1fr;gap:6px}
+    .v17-tools button {min-width:0;font-size:12px;padding:7px 2px}
+    #sync-bar:has(.sheet-progress:not(:empty)) {position:sticky;top:calc(57px + env(safe-area-inset-top));z-index:24}
+    .sheet-progress:not(:empty) {white-space:pre-line;display:block;padding:9px 12px;border-left:4px solid #0284c7;background:#f0f9ff;color:#0c4a6e;font-size:13px;line-height:1.6;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+    .release-dialog .v17-note {color:#475569;font-size:13px;line-height:1.7;margin:10px 0}
+    .release-dialog .read-only {font-weight:700;color:#065f46;background:#ecfdf5;padding:10px;border-radius:8px;margin-top:10px}
+    #json-paste {display:block;min-height:104px;font:14px/1.5 monospace;padding:10px;border:1px solid #94a3b8;width:100%;border-radius:8px}
+    #json-dialog.dragging {outline:4px dashed #4f46e5;outline-offset:-6px}
+    .release-dialog pre[data-valid="true"] {background:#ecfdf5;color:#065f46}
+    .release-dialog pre[data-valid="false"] {background:#fff1f2;color:#9f1239}
+    #json-output,#trial-result {margin:12px 0;max-height:38dvh;overflow:auto}
+    #trial-case {width:100%;margin:8px 0}
+    #width-grid {display:grid;grid-template-columns:44px repeat(4,1fr);gap:4px;align-items:center;margin:8px 0;text-align:center;font-size:12px}
+    #width-grid button {padding:5px 1px;font-size:12px;min-width:0;min-height:44px;background:#ecfdf5;color:#065f46;border-color:#a7f3d0}
+    #width-grid button.warn {background:#fffbeb;color:#92400e;border-color:#fcd34d}
+    #width-grid button[aria-pressed=true] {box-shadow:inset 0 0 0 2px #4338ca}
+    #width-info {font-size:13px;white-space:pre-line;overflow-wrap:anywhere}
+    #audit-probe,#mobile-probe {position:fixed;left:-5000px;top:0;width:800px;height:812px;pointer-events:none;visibility:hidden}
+    #audit-probe iframe,#mobile-probe iframe {height:812px;max-width:none;border:none}
+    #pdf-tools .share-note {font-size:12px;color:#475569}
+    #pdf-tools label {max-width:100%;flex-wrap:wrap}
+    #pdf-tools #pdf-recipient {min-width:8em}
+    .handout-table .ho-no {font-weight:bold;text-align:center;padding:6px;border:1px solid #94a3b8;white-space:nowrap}
+    .handout-table [data-kind=MC]{background:#ecfdf5}
+    .handout-table [data-kind=SE]{background:#fef3c7}
+    .handout-table [data-kind=EC]{background:#ffe4e6}
+    .handout-table.mono tr {color:#111;background:white}
+    @media (max-width:767px){
+      .v17-tools button,#pdf-tools button {min-height:44px}
+      #json-paste,.release-dialog select,.release-dialog textarea,#sheets-modal :is(input,textarea,select),#editor-mobile-list input {font-size:16px}
+      body {padding-inline:env(safe-area-inset-left) env(safe-area-inset-right)}
+      #sidebar {max-height:var(--visible-height,100dvh);padding-bottom:env(safe-area-inset-bottom)}
+      .v17-tools {margin-top:5px}
+      .sheet-progress:not(:empty) {font-size:12px}
+    }
+    @media print {.sheet-progress {display:none!important}}
+    @media print {.quick-tools,.release-dialog {display:none!important}}
+  </style>
+  <style>
+    @media screen and (max-width:1023px) {
+      main :is(input:not([type=checkbox],[type=radio]),select,textarea),header input,#tab-editor .type-picker {min-height:44px}
+      #tab-master select,#pdf-tools select {height:44px;min-width:44px}
+      #tab-editor .type-picker {min-width:44px;justify-content:center}
+      #editor-table .row-lock {display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;cursor:pointer}
+      #editor-table th:nth-child(4),#editor-table th:last-child {width:56px}
+      #editor-table th:nth-child(2) {width:82px}
+      #editor-table th:nth-child(3) {width:72px}
+      #pdf-tools label,#tab-editor label:has(input[type=checkbox]),#wrap-toggle-detail-cols {min-height:44px;min-width:44px}
+      #master-table :is(select,input),#editor-table input:not([type=checkbox]) {min-width:44px}
+      #editor-table .sticky-col input {min-width:0}
+      #artist-name-input {min-height:44px}
+    }
+    #editor-mobile-list [data-toggle-detail] .truncate {white-space:normal;overflow-wrap:anywhere;min-width:0;text-align:left}
+    .full-title :is([data-field=internal_memo],[data-mfield=default_note]) + span {font-weight:400;font-size:13px}
+    #sidebar {overflow-y:auto}
+    .side-group {border:1px solid #dbe3ef;background:#fff;border-radius:10px;color:#334155}
+    .side-group > summary {font-size:13px;line-height:1.5;cursor:pointer;padding:10px 12px;font-weight:600}
+    .side-group[open] > summary {color:#3730a3;background:#eef2ff;border-radius:10px 10px 0 0}
+    .side-group > :not(summary) {padding:8px 10px}
+    .side-group .v17-tools button {white-space:normal;line-height:1.5}
+    #muse-menu {margin-top:10px}
+    #muse-menu #setlist-actions {margin:0}
+    #sheet-check-row:has([hidden]) {display:none}
+    #sheet-check-row {margin-top:8px}
+    #sheet-check-row button {width:100%}
+    #proof-raw {font:12px/1.55 monospace;min-height:160px;width:100%;overflow:auto;white-space:pre;resize:vertical}
+    #proof-test-result {max-height:32dvh;overflow:auto;white-space:pre-wrap}
+    #proof-test-result[data-ok=true],#json-recent {color:#03634e}
+    #proof-test-result[data-ok=false] {color:#b91c1c}
+    #pack-list section {padding:12px 0;border-bottom:1px solid #dbe3ef}
+    #pack-list p,#device-info,#proof-size,.steps {font-size:13px;line-height:1.65;color:#475569}
+    .side-group .steps {list-style:decimal;padding-left:32px}
+    #pack-status,#pack-list p {margin:7px 0}
+    #pack-list button {margin:2px 8px 2px 0}
+    #audit-list summary {font-weight:600;color:#3730a3;cursor:pointer}
+    #audit-list pre {max-height:none;line-height:1.65}
+    #width-info {white-space:pre-wrap;overflow-wrap:anywhere;max-height:24dvh;overflow:auto}
+    @media (max-width:800px) {
+      #sidebar {padding-top:env(safe-area-inset-top);padding-inline:env(safe-area-inset-left) env(safe-area-inset-right)}
+      .side-group summary,#sidebar button,.release-dialog button,#sheet-check-row button,#pdf-tools select {min-height:44px}
+      #sidebar button,#width-grid button {min-width:44px}
+      #sidebar > div {flex-shrink:0}
+      #sidebar #event-list {min-height:134px;flex-shrink:1}
+      .muse-dialog,.release-dialog {max-width:calc(100vw - 18px - env(safe-area-inset-left) - env(safe-area-inset-right))}
+      .muse-dialog textarea,#sheets-modal textarea,#pdf-tools select {font-size:16px}
+      #width-grid button {min-height:44px}
+      .muse-dialog :is(textarea,input,select) {scroll-margin-block:60px}
+    }
+
+.v20-bar,#track-options {display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:13px;color:#334155}
+.v20-bar button,#track-first,#proof-review button,#device-open {min-height:44px;padding:8px 12px;color:#3730a3;background:white;border-radius:9px;border:1px solid #c7d2fe;font-weight:600}
+#track-first {width:6em;font-size:16px}
+#track-options label {display:flex;gap:7px;align-items:center;min-height:44px}
+#track-options input[type=checkbox] {width:19px;height:19px}
+#track-preview,#device-log,#proof-test-result,#proof-copy-source,#pack-event,#preflight,#track-summary,#pack-list p {white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65}
+#track-preview,#device-log,#preflight {padding:12px;background:#f1f5f9;color:#334155;border-radius:10px;font-size:13px;margin:10px 0}
+.full-title small {grid-area:2/1;color:#92400e;font-size:12px;font-weight:600;padding:0 8px 4px;white-space:normal;overflow-wrap:anywhere}
+#track-open:hover {background:#eef2ff}
+#track-options,#track-summary {min-width:0}
+#track-preview {max-height:40dvh;overflow:auto}
+
+#device-list .device-item {display:flex;justify-content:space-between;align-items:center;gap:6px;margin:6px 0;border-bottom:1px solid #e2e8f0;padding-bottom:6px}
+#device-list select,#device-keyboard {font-size:16px;min-height:44px;max-width:100%}
+#device-keyboard {border:1px solid #94a3b8;padding:8px;border-radius:8px}
+#device-log {max-height:33dvh;overflow:auto}
+#device-env {position:sticky;top:0;z-index:1;background:#eef2ff;padding:8px;font-size:13px}
+
+#proof-review {padding:12px;background:#f1f5f9;border-radius:10px;overflow-wrap:anywhere}
+#proof-review label {display:block;margin-top:10px}
+#proof-copy-source {width:100%;min-height:84px;font-size:16px}
+#proof-answer {white-space:pre-wrap}
+#proof-answer[data-ok=false],#preflight[data-risk=true] summary {color:#9f3200}
+#preflight summary {font-weight:bold;cursor:pointer}
+#preflight p {margin:6px 0}
+
+#track-summary[data-status=missing],#track-origin {color:#92400e;background:#fffbeb;border-radius:8px;padding:6px 10px}
+#track-summary[data-status=conflict],#track-preview[data-risk=true],.track-risk #action-review,#preflight[data-conflict=true],.track-conflict {color:#991b1b;background:#fff1f2;border-left:4px solid #dc2626;padding:9px;white-space:pre-wrap;overflow-wrap:anywhere}
+.track-risk #action-approve {background:#b91c1c}
+#track-dialog .report-actions {flex-wrap:wrap}
+#track-dialog button:disabled {opacity:.5}
+.v20-check {padding:10px 12px;border-radius:9px;background:#ecfdf5;color:#065f46;line-height:1.6;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+.v20-check[data-fail=true] {background:#fff1f2;color:#991b1b}
+#proof-review button,#device-dialog button,.release-dialog .dialog-bar button {min-height:44px}
+.release-dialog .dialog-bar button {max-width:55%;white-space:normal;overflow-wrap:anywhere}
+#btn-save-event {white-space:normal;line-height:1.3}
+
+.device-steps {list-style:decimal;padding:6px 6px 6px 24px;line-height:1.7}
+#device-list .device-item[hidden] {display:none}
+#device-dialog label:has(#device-filter) {display:flex;align-items:center;gap:8px;min-height:44px}
+#device-progress {font-weight:700;margin-top:8px}
+#device-filter {width:20px;height:20px}
+
+#btn-close-sheets {font-size:12px;min-height:44px} #btn-close-sheets svg {display:none}
+
+.audit-panel {background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;padding:12px;margin:10px 0;color:#334155;font-size:14px;overflow-wrap:anywhere}
+.audit-panel summary,.audit-panel h3 {font-weight:700;color:#1e293b}
+.audit-panel p {line-height:1.65;margin:6px 0;white-space:pre-wrap}
+.audit-panel pre,#restore-diff,#json-output {max-height:40dvh;overflow:auto}
+.audit-panel button {min-height:44px;white-space:normal;max-width:100%}
+#phone-events {max-height:24dvh;overflow:auto}
+#phone-events label {display:flex;align-items:center;gap:10px;min-height:44px}
+#phone-events input {width:20px;height:20px;flex:none}
+#pdf-audit-panel button {padding:8px 12px;border:1px solid #a5b4fc;background:white;color:#3730a3;border-radius:8px}
+#pdf-audit-panel[data-error=true],#bundle-status[data-error=true] {color:#9f1239}
+#overview [hidden],#actual-files [hidden] {display:none!important}
+#verdict,#todo-list,#delivery-result,#batch-state {white-space:pre-wrap;overflow-wrap:anywhere}
+#verdict {padding:10px 12px;border-radius:10px;background:#eef2ff;color:#312e81;font-size:14px;line-height:1.65}
+#verdict[data-risk=true],#delivery-result[data-risk=true] {color:#92400e;background:#fffbeb}
+#overview details,#actual-files {margin-block:10px}
+#overview summary,#actual-files summary,#actual-files button {min-height:44px;padding:10px;cursor:pointer}
+#actual-files button {border:1px solid #c7d2fe;border-radius:9px;color:#3730a3;font-size:14px}
+#actual-files,#device-past,#delivery-list {min-width:0;max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}
+#actual-files {white-space:normal}
+#dispatch-state {display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+#dispatch-status,#dispatch-mode {padding:5px 12px;border-radius:8px;font-weight:bold}
+#dispatch-mode {background:#dbeafe;color:#1e40af}
+#dispatch-status[data-kind=test] {background:#dbeafe;color:#1e40af}
+#dispatch-status[data-kind=ready] {background:#dcfce7;color:#166534}
+#dispatch-status[data-kind=review] {background:#fef3c7;color:#92400e}
+#dispatch-status[data-kind=stop] {background:#fee2e2;color:#991b1b}
+#dispatch-roles,#device-modes {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(235px,100%),1fr));gap:8px;margin-block:10px}
+#dispatch-roles section,#device-modes section {padding:10px;border:1px solid #cbd5e1;border-radius:10px;background:white;font-size:14px;white-space:pre-line;overflow-wrap:anywhere;line-height:1.65}
+#dispatch-roles section[data-kind=stop] {border-color:#f87171}
+#dispatch-roles section[data-kind=ready] {border-color:#34d399}
+#actual-files input[type=text],#device-paste {display:block;width:100%;min-height:46px;padding:9px;border:1px solid #94a3b8;border-radius:8px;font-size:16px}
+#delivery-drop {border:2px dashed #a5b4fc;border-radius:12px;padding:14px;text-align:center;background:white;margin-block:10px}
+#delivery-drop.drag {background:#e0e7ff}
+#actual-files button,#evidence-open,#iphone-guide button {min-height:44px;padding:10px;white-space:normal;max-width:100%}
+#device-modes progress {display:block;width:100%;height:12px;accent-color:#047857}
+#delivery-verification,#delivery-pending,#device-combined,#digest-result,#evidence-status,#import-status {white-space:pre-line;overflow-wrap:anywhere}
+#handout-warning {color:#991b1b;font-size:16px;display:block;margin:5px 0}
+#batch-hashes {display:block;width:100%;padding:10px;border:1px solid #94a3b8;border-radius:8px;font:16px monospace}
+#batch-result,#dispatch-diff,#file-levels,#device-next,#file-evidence,#receipt-note {white-space:pre-line;overflow-wrap:anywhere;line-height:1.65}
+#dispatch-diff section {padding:10px;margin:8px 0;border-left:3px solid #d97706;background:#fffbeb}
+#actual-files summary,#dispatch-details summary {cursor:pointer;font-weight:600;min-height:44px;padding:11px 8px;line-height:1.55}
+#actual-files input[type=file] {max-width:100%;min-height:44px}
+#actual-files input[type=file]::file-selector-button {min-height:44px}
+#hash-origin,#receipt-target {display:block;width:100%;height:44px;font-size:16px;border:1px solid #94a3b8;border-radius:8px;background:#fff}
+#device-list .device-item {display:grid;grid-template-columns:minmax(0,1fr) auto;padding-block:8px}
+#device-list input[type=text] {grid-column:1/-1;width:100%;min-width:0;padding:8px;border:1px solid #94a3b8;border-radius:8px;font-size:16px;min-height:44px}
+#repair-select,#archive-log {width:100%;font-size:16px}
+#target-stats,#device-delivery-state,#archive-log,#repair-hint {white-space:pre-line;overflow-wrap:anywhere;line-height:1.65}
+#target-stats,#device-delivery-state {background:#eef2ff;padding:12px;border-radius:10px;color:#312e81}
+#device-list small {display:block;grid-column:1/-1}
+
+#actual-files select,#receipt-target {max-width:100%;min-height:44px}
+#actual-files button:disabled,#share-approve:disabled {opacity:.55;cursor:not-allowed}
+#device-list .device-item:focus-within {outline:2px solid #4f46e5;outline-offset:2px}
+@media print {
+  .handout-table thead {display:table-header-group!important}
+  .handout-table thead th[data-warning]:not([data-warning=""])::after {content:attr(data-warning);display:block;color:#000;border:2px solid currentColor;padding:2px;font-size:8pt;white-space:normal;background:white}
+  #handout-warning {color:#000}
+}
+#device-dialog select {height:44px}
+#device-dialog [hidden],#dispatch-state [hidden] {display:none!important}
+#distribution-check,#device-combined,#delivery-result,#share-review,#batch-history {white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7}
+#distribution-check {padding:12px;border-left:4px solid #047857;background:#ecfdf5;color:#064e3b}
+#distribution-check[data-risk=true],#delivery-result[data-risk=true] {border-color:#b45309;background:#fffbeb;color:#92400e}
+#delivery-target,#device-import {max-width:100%;min-height:44px;font-size:16px}
+#delivery-target {height:44px;display:block;border:1px solid #94a3b8;border-radius:8px}
+#distribution-refresh,#distribution-open {padding:8px 12px;border:1px solid #c7d2fe;border-radius:9px;background:white;color:#3730a3}
+#device-dialog summary {min-height:44px;padding-block:10px;cursor:pointer}
+#device-progress {overflow-wrap:anywhere}
+#device-past {max-height:24dvh;overflow:auto}
+#suite-result {max-height:38dvh;overflow:auto;margin:8px 0}
+</style>
+<style>
+    #start-version {font-weight:600;color:#64748b;margin-right:auto}
+    body:not([data-welcome]) #start-version,body[data-welcome] header #btn-open-sheets,#post-link[hidden] {display:none!important}
+    #post-link {display:inline-flex;align-items:center;min-height:44px;padding:4px 8px;font-size:13px;font-weight:600;color:#4338ca}
+    #workspace-strip {display:flex;align-items:center;gap:8px;justify-content:flex-end;padding:5px clamp(8px,2vw,24px);background:white;border-bottom:1px solid #e2e8f0;font-size:12px;color:#475569}
+    #workspace-strip button {border-radius:9px;min-height:35px;padding:5px 10px;line-height:1.4;font-weight:600}
+    #workspace-strip #name-control {margin-right:auto;color:#3730a3;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis;background:#eef2ff}
+    #name-control::after {content:'  ✎'}
+    #mode-control {flex-shrink:0;border:1px solid #cbd5e1}
+    #mode-control[aria-pressed=true] {background:#4338ca;color:white}
+    #offline-control {background:#fffbeb;color:#92400e}
+    #offline-control[data-ready=yes] {background:#ecfdf5;color:#047857}
+    #offline-panel {max-width:580px;line-height:1.7;font-size:14px}
+    #offline-panel h3 {border-top:1px solid #e2e8f0;padding-top:14px;font-weight:700;margin-top:18px}
+    #offline-panel p {white-space:pre-line;overflow-wrap:anywhere;margin:8px 0}
+    #offline-panel .hint,#cache-time,#start-hint {font-size:12px;color:#64748b}
+    #asset-groups p {display:flex;justify-content:space-between;gap:8px;border-radius:8px;padding:7px 12px;background:#fff7ed;color:#9a3412}
+    #asset-groups p[data-ready=yes] {background:#ecfdf5;color:#065f46}
+    #offline-panel summary {padding-block:12px;font-weight:600;cursor:pointer}
+    #local-shelf button {display:block;width:100%;margin:6px 0}
+    #welcome,#blank-event {width:min(510px,calc(100% - 24px));background:white;padding:clamp(18px,4vw,36px);margin:clamp(20px,7vh,80px) auto;border-radius:20px;border:1px solid #e2e8f0;box-shadow:0 10px 35px #33415509}
+    #welcome img {border-radius:13px;margin-bottom:18px}
+    #welcome h2,#blank-event h2 {font-weight:750;font-size:clamp(18px,4vw,24px);color:#1e293b}
+    #welcome p,#blank-event p {font-size:14px;line-height:1.75;color:#64748b;margin-block:8px 16px}
+    #welcome label {font-weight:650;font-size:13px}
+    #welcome input {border-radius:10px;width:100%;padding:11px 12px;margin:6px 0 12px;border:1px solid #94a3b8;font-size:16px}
+    #welcome button,#blank-event button {display:block;width:100%;background:white;border:1px solid #c7d2fe;border-radius:10px;padding:12px 8px;color:#4338ca;min-height:46px;font-size:14px;font-weight:650;margin-top:9px}
+    #welcome button.primary,#blank-event .primary {background:#4f46e5;color:#fff;border-color:#4f46e5}
+    #other-starts {margin-top:22px;border-top:1px solid #e2e8f0;padding-top:12px}
+    #welcome #start-demo {background:#f1f5f9;color:#475569;border-color:#f1f5f9}
+    #welcome #start-hint {margin-bottom:0;font-size:12px}
+    #backup-stamp {font-size:11px;padding-top:6px;color:#64748b;overflow-wrap:anywhere}
+    #backup-stamp[data-risk=true],#backup-status[data-risk=true] {color:#b45309}
+    #demo-label {color:#92400e;background:#fef3c7;font-size:13px;text-align:center;padding:6px}
+    #demo-label button {font-weight:700;text-decoration:underline;padding:5px}
+    body[data-welcome] > .flex-1,body[data-welcome] > nav,body[data-welcome] header nav,body[data-welcome] #btn-toggle-sidebar,body[data-welcome] #mode-control,body[data-welcome] #name-control,
+    body[data-empty] :is(#tab-editor,#tab-handout),body:not([data-empty]) #blank-event,body:not([data-advanced]) :is(#advanced-menu,#json-open,#muse-menu,#sheet-tools,#editor-proof,#proof-info,#pdf-audit,#pdf-audit-panel,#dispatch-roles,#dispatch-details,#delivery-export,#batch-evidence,#file-evidence,#file-levels,#manage-history,#json-sheet,#sheet-safety,[data-tab=export],.advanced-only),
+    #artist-name-input,#artist-name-input-mobile,#artist-mobile-wrap,[hidden]#welcome,[hidden]#blank-event,[hidden]#demo-label {display:none!important}
+    body:not([data-advanced]) > nav > div {grid-template-columns:repeat(4,minmax(0,1fr))}
+    @media(max-width:767px){
+      #workspace-strip {gap:4px;font-size:11px}
+      #workspace-strip button {min-height:44px;padding-inline:6px}
+      #offline-control {max-width:43%}
+    }
+    @media print {
+      #workspace-strip,#welcome,#blank-event,#demo-label,body[data-welcome] #tab-handout,body[data-no-artist] #tab-handout,body[data-empty] #tab-handout {display:none!important}
+    }
+
+</style>
+  <link rel="stylesheet" href="./editor.css?release=v51" media="screen" />
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- ==================== ヘッダー ==================== -->
+  <header class="no-print bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-[1600px] mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-3">
+      <!-- 左側：サイドバートグル＋タイトル -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button
+          id="btn-toggle-sidebar" aria-expanded="false" aria-controls="sidebar"
+          class="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100 focus:outline-none"
+          aria-label="公演一覧・名義・Muse設定を開く"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+        <img class="w-8 h-8 rounded-lg shrink-0 shadow-sm" src="./icon-192.png" alt="" />
+        <div class="truncate">
+          <div class="flex items-center gap-2">
+            <button id="clock-return" aria-haspopup="dialog" hidden>計測に戻る</button>
+            <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate"><span id="app-title">舞台裏セトリ</span><span id="live-time" hidden></span></h1>
+            <input
+              type="text"
+              id="artist-name-input"
+              value=""
+              title="クリックしてグループ・アーティスト名を変更"
+              aria-label="グループ・アーティスト名"
+              class="hidden sm:inline-block w-28 sm:w-32 px-2 py-0.5 rounded-full text-xs font-medium bg-indigo-50 text-indigo-700 border border-indigo-200 focus:bg-white focus:border-indigo-500 focus:outline-none truncate"
+            />
+            <a
+              href="https://cubelic-fan.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="hidden md:inline-flex items-center gap-1 text-[11px] text-slate-400 hover:text-indigo-600 transition-colors shrink-0"
+            >
+              <span>cubelic-fan.com</span>
+              <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+              </svg>
+            </a>
+          </div>
+        </div>
+      </div>
+      <!-- 中央〜右：ナビゲーションタブ（PC表示）＋シート連携 -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <nav class="hidden md:flex items-center gap-1 overflow-x-auto py-1" aria-label="メインメニュー">
+          <button data-tab="editor" class="nav-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-colors">
+            進行表エディタ
+          </button>
+          <button data-tab="ai-paste" class="nav-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-colors">
+            AI条件入力
+          </button>
+          <button data-tab="master" class="nav-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-colors">
+            曲マスター
+          </button>
+          <button data-tab="handout" class="nav-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-colors">
+            スタッフ配布表
+          </button>
+          <button data-tab="export" class="nav-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-colors">
+            シート出力
+          </button>
+        </nav>
+        <button
+          id="btn-open-sheets"
+          class="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold whitespace-nowrap transition-colors flex items-center gap-1.5"
+        >
+          <span id="sheets-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="destination" data-kind="local">端末保存</span>
+          <span id="storage-label">シート連携</span>
+        </button>
+      </div>
+    </div>
+    <div id="update-notice" hidden>
+      <span role="status">新しいバージョンがあります</span>
+      <button type="button" id="btn-update">更新する</button>
+      <button type="button" id="btn-update-later">あとで</button>
+    </div>
+  </header>
+    <div id="workspace-strip" class="no-print">
+    <span id="start-version">舞台裏セトリ v51</span>
+    <button id="name-control" aria-label="アーティスト名を設定"></button>
+    <button id="offline-control" title="ライブ前チェック・オフライン準備" aria-haspopup="dialog"><span class="live-label">ライブ前チェック</span><span id="offline-short" role="status">準備状況を確認中</span></button>
+    <button id="mode-control" aria-haspopup="dialog">アーティスト ▾</button>
+  </div>
+  <dialog class="muse-dialog release-dialog no-print" id="offline-panel" aria-labelledby="offline-heading">
+    <div class="dialog-bar"><h2 id="offline-heading">ライブ前チェック</h2><button data-dismiss>閉じる</button></div>
+    <section id="live-check" aria-label="選択中の公演の準備">
+      <strong id="live-event"></strong><ul id="live-list" aria-live="polite"></ul>
+      <p id="live-guide"></p>
+      <button id="practice-open" class="primary">実機チェックを開始</button>
+      <p id="practice-progress" class="hint"></p>
+      <section id="practice" hidden aria-labelledby="practice-title">
+        <h3 id="practice-title">練習用公演でオフライン確認</h3>
+        <p>本番・下書きとは別の練習です。Googleへの送信はありません。</p>
+        <p id="practice-env"></p>
+        <details id="field-guide"><summary>当日モードの実機確認（手動）</summary>
+          <p>準備完了後に通信を切り、デモかテスト公演で確認します。タイマーを終了してから通信を戻してください。下の記録は自己申告で、自動診断とは別です。</p>
+          <div id="field-list"></div><p id="field-state" role="status"></p>
+        </details>
+        <progress id="practice-meter" max="5" value="0" aria-label="オフライン練習の進み具合"></progress>
+        <p id="practice-guide"></p>
+        <ol id="practice-steps"></ol>
+        <p id="practice-next" role="status"></p>
+        <p id="practice-order"></p>
+        <div class="report-actions">
+          <button id="practice-edit">MCを追加して端末に保存</button>
+          <button id="practice-pdf">練習PDFを作成</button>
+          <button id="practice-repeat">練習をやり直す</button>
+          <button id="practice-close">練習画面を閉じる</button>
+        </div>
+        <div class="report-actions"><button id="field-save">練習結果をJSON保存</button><button id="field-read">他端末の練習結果を確認</button></div>
+        <input type="file" accept=".json" hidden id="field-input">
+        <p id="field-feedback" role="status"></p><p id="field-records"></p>
+        <button id="practice-copy">練習結果をMuse用にコピー</button>
+        <textarea hidden id="practice-text" readonly rows="6" aria-label="練習記録のコピー用本文"></textarea>
+        <p id="practice-note" role="status"></p>
+      </section>
+      <details id="live-steps"><summary>選択中の公演で詳しく確認　<span id="live-indicator"></span></summary>
+        <p id="trial-device"></p>
+        <p>テスト公演でバックアップを取り、オフライン準備完了を確認してください。Safariとホーム画面で別々に記録します。</p>
+        <div id="guide-steps"></div>
+        <p id="guide-next" role="status"></p>
+        <div class="report-actions"><button id="guide-export">この端末の記録をJSON保存</button><button id="guide-review">実機の詳細・PCで取り込み</button></div>
+        <p class="hint">選択結果は自己申告です。PCでの集計には復帰後に同一公演でシート照合を済ませてから出力してください。確認のためのGoogle送信は不要です。</p>
+        <p id="live-trial"></p><p class="hint">ブラウザがオフラインを検知した場合だけ記録します。通信が遮断されてもオンライン扱いのままなら、実動作は「未確認」と表示されます。iPhoneの実機確認やPDFの目視確認は、詳細モードの「実機確認」に別途記録してください。</p>
+      </details>
+    </section>
+    <h3>オフライン準備</h3>
+    <p id="coverage" role="status"></p>
+    <div id="asset-groups"></div>
+    <p id="cache-time"></p>
+    <div class="report-actions"><button id="check-assets">準備状況を再確認</button><button class="primary" id="cache-retry">不足分を再取得</button></div>
+    <p class="hint">Googleへの保存・再読み込みには通信が必要です。PDFとZIPの保存には作成と検証の両方が必要です。</p>
+    <h3>保存とバックアップ</h3>
+    <p id="local-note" role="status"></p><p id="persist-label"></p><p id="store-status"></p><p id="backup-status" role="status"></p>
+    <div class="report-actions"><button id="persist-device">永続保存をリクエスト</button><button id="snap-now">今すぐバックアップ</button><button id="save-local">JSONを保存</button><button id="restore-local">JSONから復元</button></div>
+    <p class="hint">端末内の履歴はサイトデータを消すと失われます。大切なデータはJSONでも保管してください。全公演・曲マスター・内部メモを含むため、共有はお控えください。</p>
+    <details><summary>端末内の履歴（最大10件）</summary><div id="local-shelf"></div></details>
+  </dialog>
+  <input id="local-file" hidden type="file" accept="application/json,.json">
+  <section id="welcome" class="no-print" aria-labelledby="welcome-title" hidden>
+    <svg class="soundmark" viewBox="0 0 90 32" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" aria-hidden="true">
+      <path d="M3 14v4m8-10v16m8-21v26m8-17v8m8-14v20m8-15v10m8-19v28m8-20v12m8-17v22m8-16v10m8-8v6"/>
+    </svg>
+    <h2 id="welcome-title">舞台裏セトリをはじめる</h2>
+    <p>端末だけで始められます。Google連携は任意です。</p>
+    <label for="first-artist">グループ・アーティスト名</label>
+    <input id="first-artist" maxlength="120" placeholder="配布表に表示する名前" autocomplete="off" aria-describedby="artist-error">
+    <p id="artist-error" role="alert" hidden>アーティスト名を入力してください。</p>
+    <button id="start-empty" class="primary">空のデータで始める</button>
+    <div id="other-starts">
+      <p>保存済みのデータを開く</p>
+      <button id="start-google">Google スプレッドシートを開く</button>
+      <button id="start-restore">バックアップから復元</button>
+    </div>
+    <div class="demo-option">
+      <button id="start-demo">原宿眠眠のデモを試す</button>
+    </div>
+    <p id="start-hint" role="status">デモで18件の曲と6公演を試せます。</p>
+    <a class="privacy-link" href="./privacy/" target="_blank" rel="noopener noreferrer">Google連携とプライバシーポリシー ↗</a>
+    <a href="/setlist-maker/" rel="noopener noreferrer" target="_blank" class="text-xs text-indigo-700">CUBΣLICの投稿用アプリを開く ↗</a>
+  </section>
+
+  <p id="migration-warning" class="no-print" role="alert"></p>
+  <div id="demo-label" class="no-print" hidden>原宿眠眠のデモ・本番使用禁止　<button id="end-demo">デモを終了</button></div>
+  <aside id="loss-alert" class="no-print" hidden><span role="alert" id="loss-message"></span> <button id="loss-review">前回との差・選択復元</button></aside>
+  <dialog id="loss-dialog" class="muse-dialog release-dialog no-print" aria-labelledby="loss-heading">
+    <div class="dialog-bar"><h2 id="loss-heading">前回との差・選択復元</h2><button id="loss-cancel" autofocus>閉じる</button></div>
+    <strong id="loss-title"></strong><pre id="loss-details"></pre>
+    <h3>この端末に残っている公演</h3>
+    <p>同じシートの照合記録とバックアップから、現在ない公演を探しました。過去に意図して削除した公演も含まれます。復元する公演だけを選択してください。</p>
+    <p id="loss-sources" class="hint"></p>
+    <label>過去の下書きバックアップJSONからも探す
+      <input id="loss-import" type="file" accept=".json,application/json" multiple>
+    </label>
+    <p id="loss-import-status" role="status"></p>
+    <p id="loss-empty">追加できる公演がありません。別の端末のバックアップや Google の変更履歴も確認してください。</p>
+    <p id="loss-count" role="status"></p><div id="loss-list"></div>
+    <p id="restore-preview" role="status"></p>
+    <label>選択した公演だけを下書きに戻します。未選択の差分は保留します。本人が「復元」と入力してください。Museはここで停止してください。
+      <input id="restore-word" type="text" autocomplete="off" aria-label="復元の確認"></label>
+    <div class="report-actions"><button id="loss-restore" class="primary" disabled>下書きに復元</button></div>
+    <section id="loss-consent"><strong>削除・変更の承認（復元とは別操作）</strong>
+      <label>復元候補の選択をすべて外し、残る差分を承認する場合だけ本人が「確認済み」と入力してください。Museは承認しないでください。
+      <input type="text" id="loss-word" autocomplete="off" aria-label="前回との差の承認"></label>
+      <button id="loss-accept" disabled>残る削除・変更を承認する</button></section>
+  </dialog>
+  <div id="sync-bar" class="no-print text-center" hidden>
+    <div class="sheet-progress"></div><span id="sync-summary" role="status"></span>
+    <button type="button" id="btn-draft" hidden>下書きの確認・バックアップ</button>
+    <button type="button" id="btn-reconnect" hidden>Googleに再接続</button>
+  </div>
+
+  <!-- ==================== メインレイアウト ==================== -->
+  <div class="flex-1 flex max-w-[1600px] w-full mx-auto relative">
+
+    <!-- モバイル用バックドロップ -->
+    <div id="sidebar-backdrop" class="no-print fixed inset-0 bg-slate-900/40 z-30 hidden lg:hidden"></div>
+
+    <!-- ==================== 左サイドバー（公演履歴） ==================== -->
+    <aside
+      id="sidebar"
+      class="no-print fixed lg:static inset-y-0 left-0 z-40 w-72 bg-white border-r border-slate-200 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out"
+    >
+      <div class="p-4 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">公演履歴</h2>
+          <p class="text-[11px] text-slate-400 mt-0.5">選択して編集・複製できます</p>
+        </div>
+        <button id="btn-close-sidebar" aria-label="公演一覧を閉じる" class="lg:hidden p-1.5 rounded-lg text-slate-500 hover:bg-slate-100">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div id="phone-options"></div>
+      <!-- アクションボタン -->
+      <div class="p-3 border-b border-slate-100 grid grid-cols-2 gap-2">
+        <button
+          id="btn-new-event"
+          class="flex items-center justify-center gap-1 px-2.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition-colors"
+        >
+          <span>＋ 新規公演</span>
+        </button>
+        <button
+          id="btn-duplicate-event"
+          class="flex items-center justify-center gap-1 px-2.5 py-2 rounded-lg bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs font-semibold transition-colors"
+        >
+          <span>複製する</span>
+        </button>
+      </div>
+
+      <!-- 公演リスト -->
+      <section class="event-filters" aria-label="公演を絞り込む">
+        <input id="event-query" type="search" list="event-hints" maxlength="120" placeholder="公演名・会場・曲名・日付" aria-label="公演履歴を検索" autocomplete="off">
+        <datalist id="event-hints"></datalist>
+        <div><select id="event-period" aria-label="公演の期間">
+          <option value="">全期間</option><option value="future">今日以降</option>
+          <option value="month">今月</option><option value="last">先月</option>
+        </select><select id="event-slot" aria-label="持ち時間"><option value="">全時間</option></select>
+          </div><div><select id="event-order" aria-label="公演の並び順"><option value="desc">新しい順</option><option value="asc">古い順</option></select><label><input id="event-drafts" type="checkbox"> 未同期のみ</label>
+          </div><div><span id="event-count" role="status"></span><button id="clear-recent" hidden>検索履歴を消去</button><button type="button" id="event-clear" hidden>解除</button></div>
+      </section>
+      <div id="event-list" class="flex-1 overflow-y-auto p-2 space-y-1.5">
+        <!-- JSで描画 -->
+      </div>
+
+      <!-- スマホ用：アーティスト名編集欄 -->
+      <div id="artist-mobile-wrap" class="sm:hidden px-3 py-2.5 border-t border-slate-200 bg-white">
+        <label class="block text-[10px] font-semibold text-slate-500 mb-1">グループ・アーティスト名</label>
+        <input
+          type="text"
+          id="artist-name-input-mobile"
+          value=""
+          class="w-full px-2.5 py-1.5 rounded-lg text-xs font-medium bg-indigo-50/70 text-indigo-800 border border-indigo-200 focus:bg-white focus:border-indigo-500 focus:outline-none"
+        />
+      </div>
+
+      <!-- フッター（データ初期化） -->
+      <div class="p-3 border-t border-slate-200 bg-slate-50/70 space-y-1.5 text-[11px] text-slate-500">
+        <button class="feedback-link" data-feedback>ご意見・試用メモ</button>
+        <details id="practice-help"><summary>操作ヘルプ・端末設定</summary>
+          <div class="gesture-entry"><button data-open-lab>ジェスチャー練習</button><button data-touch-check>スマホで動作確認する</button></div>
+        </details>
+        <section class="advanced-only muse-launch">
+          <h3>Muse 検証</h3>
+          <div class="gesture-entry"><button data-purpose="review">実施状況・報告・確認ZIP</button><button id="simple-preview">スマホ表示確認</button></div>
+        </section>
+        <div id="app-release">
+          <div>
+            <strong id="app-version">舞台裏セトリ v51</strong> <small id="release-build">ビルド 51.1</small>
+            <span id="update-status" role="status" aria-live="polite">更新を確認中…</span>
+          </div>
+          <button type="button" id="btn-check-update" disabled>更新を確認</button>
+        </div>
+        <p id="update-time"></p>
+        <button class="feedback-link" id="protection-open" aria-haspopup="dialog">履歴の保護・更新結果</button>
+        <p id="protection-alert" role="status" hidden></p>
+        <p id="backup-stamp"></p>
+        <details class="side-group" id="manage-menu">
+          <summary>データ管理</summary>
+          <div class="quick-tools v17-tools">
+            <button id="manage-sheet">シート連携</button>
+            <button id="manage-history">保存・照合履歴</button>
+            <button id="manage-backup">バックアップ</button>
+            <button id="json-open">JSON確認・復元</button>
+          </div>
+        </details>
+        <details class="side-group" id="advanced-menu">
+          <summary>詳細設定・検証</summary>
+          <div class="quick-tools v17-tools">
+            <button id="trial-open">安全テスト</button>
+            <button id="mobile-open">スマホ表示確認</button>
+            <button id="device-open">実機・ファイル確認</button>
+            <button id="safety-open">本番運用チェック</button>
+            <button id="btn-reset-data">端末データを退避して初期化</button>
+          </div>
+        </details>
+        <button type="button" id="btn-update-sidebar" hidden>アプリを更新する</button>
+        <div class="flex items-center justify-between">
+          <span id="sidebar-storage-mode">ローカル保存</span>
+        </div>
+        <div class="flex items-center justify-between text-[10px] text-slate-400 pt-1 border-t border-slate-200/70">
+          <a href="https://cubelic-fan.com/" target="_blank" rel="noopener noreferrer" class="hover:text-indigo-600 transition-colors">
+            ← cubelic-fan.com
+          </a>
+          <span>各自のDriveに保存</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ==================== メインコンテンツ領域 ==================== -->
+    <main class="flex-1 min-w-0 p-3 sm:p-6 pb-24 md:pb-6 overflow-x-hidden">
+
+      <!-- 1. 進行表エディタタブ -->
+      <section id="blank-event" class="no-print" hidden>
+        <h2>最初の公演を準備しましょう</h2>
+        <p>先に曲を登録しておくと、進行表で曲名を選んだときに演奏時間が入ります。</p>
+        <button id="blank-master" class="primary">曲マスターを開く</button>
+        <button id="blank-new">新しい公演を作成</button>
+      </section>
+      <section id="tab-editor" class="tab-panel space-y-4">
+        <!-- 公演ヘッダーカード -->
+        <div class="show-panel bg-white rounded-xl border border-slate-200 shadow-sm p-3 sm:p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-2.5 sm:pb-3 sm:mb-3 border-b border-slate-100">
+          <div class="show-summary flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-sm font-bold text-slate-900" id="ed-mobile-title">新規公演</div>
+              <div class="text-[11px] text-slate-500 truncate" id="ed-mobile-meta"></div>
+            </div>
+            <button
+              type="button"
+              id="btn-toggle-event-meta" aria-controls="ed-meta-fields" aria-expanded="false"
+              class="shrink-0 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold"
+            >
+              公演情報を編集
+            </button>
+          </div>
+
+            <div class="show-info flex items-center gap-1.5 sm:gap-2 flex-wrap min-w-0">
+              <span class="text-[11px] sm:text-xs font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-mono" id="ed-event-id">EV_...</span>
+              <span class="text-[11px] sm:text-xs font-semibold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200" id="ed-revision">rev.1</span>
+              <span class="text-xs text-slate-400 hidden sm:inline" id="ed-copied-from"></span>
+              <button id="onstage" type="button" aria-haspopup="dialog">ライブ当日</button>
+              <a id="post-link" hidden href="/setlist-maker/" target="_blank" rel="noopener noreferrer" title="別のアプリで開きます。公演データは転送されません。">#きゅぶセトリ 投稿用アプリ ↗</a>
+            </div>
+            <div class="grid grid-cols-2 sm:flex items-center gap-2 w-full sm:w-auto">
+              <button
+                id="btn-open-dp"
+                class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-violet-600 hover:bg-violet-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors flex items-center justify-center gap-1"
+              >
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                </svg>
+                <span class="truncate">合う曲を探す</span>
+              </button>
+              <button
+                id="btn-save-event" aria-describedby="save-guide"
+                class="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors"
+              >
+                公演を保存
+              </button>
+            </div>
+          </div>
+
+          <p id="save-guide" role="status" hidden></p>
+          <div id="ed-meta-fields" class="hidden sm:grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-3 sm:mt-0">
+            <div class="min-w-0">
+              <label class="block text-[11px] font-semibold text-slate-500 mb-1" for="ed-date">公演日</label>
+              <input type="date" id="ed-date" class="block w-full min-w-0 max-w-full box-border bg-white rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none" />
+            </div>
+            <div class="min-w-0">
+              <label class="block text-[11px] font-semibold text-slate-500 mb-1" for="ed-venue">会場名</label>
+              <span class="full-title"><input type="text" id="ed-venue" placeholder="例：SHIBUYA DESEO" class="w-full min-w-0 rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none" /><span aria-hidden="true"></span></span>
+            </div>
+            <div class="min-w-0">
+              <label class="block text-[11px] font-semibold text-slate-500 mb-1" for="ed-name">公演名</label>
+              <span class="full-title"><input type="text" id="ed-name" placeholder="例：おとなり" class="w-full min-w-0 rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none" /><span aria-hidden="true"></span></span>
+            </div>
+            <div class="min-w-0">
+              <label class="block text-[11px] font-semibold text-slate-500 mb-1" for="ed-slot">持ち時間（分:秒）</label>
+              <input type="text" id="ed-slot" placeholder="25:00" class="w-full min-w-0 rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm font-mono focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 合計・余裕時間サマリー＆帯グラフ -->
+        <div class="duration-panel bg-white rounded-xl border border-slate-200 shadow-sm p-3 sm:p-4 space-y-2.5 sm:space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 sm:gap-4">
+            <div class="grid grid-cols-3 sm:flex sm:items-baseline gap-2 sm:gap-5 text-center sm:text-left">
+              <div class="bg-slate-50 sm:bg-transparent rounded-lg py-1.5 sm:py-0 px-1 sm:px-0">
+                <div class="text-[10px] sm:text-[11px] font-semibold text-slate-500">合計時間</div>
+                <div class="text-lg sm:text-2xl font-bold font-mono text-slate-900" id="sum-total">00:00</div>
+              </div>
+              <div class="hidden sm:block text-slate-300 text-xl font-light">/</div>
+              <div class="bg-slate-50 sm:bg-transparent rounded-lg py-1.5 sm:py-0 px-1 sm:px-0">
+                <div class="text-[10px] sm:text-[11px] font-semibold text-slate-500">持ち時間</div>
+                <div class="text-lg sm:text-xl font-semibold font-mono text-slate-600" id="sum-slot">25:00</div>
+              </div>
+              <div class="bg-slate-50 sm:bg-transparent rounded-lg py-1.5 sm:py-0 px-1 sm:px-0 sm:pl-2 sm:border-l sm:border-slate-200">
+                <div class="text-[10px] sm:text-[11px] font-semibold text-slate-500" id="sum-diff-label">余裕時間</div>
+                <div class="text-lg sm:text-xl font-bold font-mono" id="sum-diff">00:00</div>
+              </div>
+            </div>
+            <div class="text-[10px] sm:text-[11px] text-slate-500 flex flex-wrap items-center gap-2.5 sm:gap-3">
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-indigo-500"></span>曲</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-amber-400"></span>SE</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-400"></span>MC</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500"></span>EC</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-slate-400"></span>その他</span>
+              <span class="hidden sm:inline text-slate-400">イントロは曲尺に含みます</span>
+            </div>
+          </div>
+
+          <!-- 帯グラフ本体 -->
+          <div id="sum-counts" class="cue-counts"></div>
+          <div class="w-full h-7 bg-slate-100 rounded-lg flex border border-slate-200" id="timeline-bar" role="list" aria-label="進行順と各区間の時間">
+            <!-- JSで描画 -->
+          </div>
+          <button type="button" id="work-open" class="advanced-only no-print" aria-haspopup="dialog">Muse作業ナビ</button>
+          <details class="no-print side-group" id="muse-menu">
+            <summary>Muse連携・セトリのコピー・報告照合</summary>
+            <div id="setlist-actions">
+            <button type="button" id="btn-copy-setlist" aria-haspopup="dialog">Muse用にセトリをコピー</button>
+            <button type="button" id="btn-copy-json" aria-haspopup="dialog">Muse用JSONをコピー</button>
+            <button type="button" id="btn-report-check" aria-haspopup="dialog">Muse報告内容を照合</button>
+            </div>
+          </details>
+          <div class="no-print quick-tools" id="sheet-check-row">
+            <button type="button" id="btn-check-sheet" title="曲マスター・全公演・公演明細の全項目を照合" hidden>シートと照合</button>
+          </div>
+          <div class="no-print" id="setlist-check" role="status" aria-live="polite" hidden></div>
+          <div class="quick-tools no-print" id="sheet-tools" hidden>
+            <button id="btn-final" aria-describedby="final-why" class="primary">最終報告を作成</button>
+            <button id="after-test" hidden>保存直後の総合テストへ</button><button id="btn-safety">本番運用チェック</button>
+          </div>
+          <p id="final-why" class="advanced-only no-print" role="status" hidden></p>
+          <p id="proof-info" class="no-print" hidden role="status"></p>
+          <div id="editor-proof" class="no-print proof" hidden></div>
+
+          <!-- バリデーション警告バナー -->
+          <div id="validation-banner" class="hidden rounded-lg bg-amber-50 border border-amber-200 px-3 py-2 text-xs text-amber-800 space-y-1">
+            <!-- JSで描画 -->
+          </div>
+
+          <!-- 保存競合アラート（下書き保持） -->
+          <div id="conflict-banner" class="hidden rounded-lg bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-xs text-rose-800 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="font-bold">保存の競合を検出しました：</span>
+              Google側に変更があります。端末の下書きは保持しています。再読み込みは「シート連携」から行えます。
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="btn-resolve-force-save" class="px-2.5 py-1 rounded bg-rose-600 hover:bg-rose-700 text-white font-semibold">下書きで上書き保存</button>
+              <button id="btn-dismiss-conflict" class="px-2.5 py-1 rounded bg-white border border-rose-300 text-rose-700 hover:bg-rose-50 font-semibold">閉じる</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Excel風 進行表テーブル -->
+        <div class="order-panel bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="order-tools">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <h2 class="text-sm font-bold text-slate-800">進行表</h2>
+                <span class="text-[11px] text-slate-400 hidden sm:inline">曲を選ぶと演奏時間が入ります</span>
+              </div>
+              <div class="row-actions" role="group" aria-label="進行表の末尾に追加">
+                <button data-add-row="曲" class="btn-add-row px-2 py-2 sm:px-2.5 sm:py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition-colors text-center">＋ 曲</button>
+                <button data-add-row="SE" class="btn-add-row px-2 py-2 sm:px-2.5 sm:py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold shadow-sm transition-colors text-center">＋ SE</button>
+                <button data-add-row="MC" class="btn-add-row px-2 py-2 sm:px-2.5 sm:py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition-colors text-center">＋ MC</button>
+                <button data-add-row="EC" class="btn-add-row px-2 py-2 sm:px-2.5 sm:py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shadow-sm transition-colors text-center">＋ EC</button>
+                <button data-add-row="その他" class="btn-add-row px-1.5 py-2 sm:px-2.5 sm:py-1.5 rounded-lg bg-slate-600 hover:bg-slate-700 text-white text-xs font-semibold shadow-sm transition-colors text-center">＋ 他</button>
+              </div>
+            </div>
+
+            <div class="v20-bar"><button id="track-open" aria-label="Track No 一括採番"><span id="track-long">Track No 一括採番</span><span id="track-short">採番</span></button><span id="track-compact"></span><span id="track-summary"></span></div>
+            <!-- 表 / カード 切替バー -->
+            <div class="view-settings">
+              <div role="group" aria-label="進行表の表示形式" class="inline-flex rounded-lg bg-slate-200/80 p-0.5 text-[11px] font-semibold">
+                <button type="button" id="btn-view-table" class="px-2.5 py-1 rounded-md bg-white text-indigo-700 shadow-sm transition-colors">
+                  表<span class="view-note">（曲名固定）</span>
+                </button>
+                <button type="button" id="btn-view-card" class="px-2.5 py-1 rounded-md text-slate-600 transition-colors">
+                  カード表示
+                </button>
+              </div>
+              <label id="wrap-toggle-detail-cols" class="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-600 cursor-pointer select-none">
+                <input type="checkbox" id="chk-show-detail-cols" class="w-3.5 h-3.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+                <span>詳細列<span class="view-note">（Track・音響・照明など）</span></span>
+              </label>
+            </div>
+          </div>
+
+          <!-- カード形式の進行表リスト -->
+          <p class="gesture-help">⠿ 長押しで移動　／　左スワイプで削除を表示 <button data-open-lab>操作ガイド・練習</button></p>
+          <div id="editor-mobile-list" class="hidden divide-y divide-slate-200 bg-slate-50/40">
+            <!-- JSで描画 -->
+          </div>
+
+          <!-- 表形式（左端「曲順・曲名」固定の横スクロール） -->
+          <div id="editor-table-wrap" class="block">
+            <div class="md:hidden px-3 py-1 bg-indigo-50/60 border-b border-indigo-100 text-[10px] text-indigo-700 flex items-center justify-between">
+              <span>横スクロール可（曲名は固定）</span>
+              <span id="column-status" class="font-mono">主要列表示中</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table id="editor-table" class="table-compact w-full text-left border-collapse min-w-[640px] md:min-w-[1150px]">
+                <thead>
+                  <tr class="bg-slate-100/95 border-b border-slate-200 text-[11px] font-bold text-slate-600">
+                    <th class="sticky-col bg-slate-100 py-2 px-2 w-44 sm:w-56">曲順 / 曲名（固定）</th>
+                    <th class="py-2 px-1.5 w-16 text-right">時間</th>
+                    <th class="py-2 px-1.5 w-16">区分</th>
+                    <th class="col-detail py-2 px-1.5 w-12 text-center" title="固定行（候補計算で維持）">固定</th>
+                    <th class="col-detail py-2 px-1.5 w-16">Track No</th>
+                    <th class="col-detail py-2 px-1.5 w-24">きっかけ</th>
+                    <th class="col-detail py-2 px-1.5 w-28">音響リクエスト</th>
+                    <th class="col-detail py-2 px-1.5 w-28">照明リクエスト</th>
+                    <th class="col-detail py-2 px-1.5 w-16 text-center" title="曲尺に含む">イントロ</th>
+                    <th class="col-detail py-2 px-1.5 w-24">マイク</th>
+                    <th class="col-detail py-2 px-1.5 w-36 bg-amber-50/70 text-amber-800">今回のメモ（配布外）</th>
+                    <th class="py-2 px-1.5 w-10 text-center">削除</th>
+                  </tr>
+                </thead>
+                <tbody id="editor-tbody" class="divide-y divide-slate-200 text-sm">
+                  <!-- JSで描画 -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. 第2段階：AI条件入力タブ -->
+      <section id="tab-ai-paste" data-plan="true" class="tab-panel hidden space-y-4">
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold text-slate-900" id="ai-heading">AI条件入力</h2>
+              <p class="default-ai text-xs text-slate-500 mt-1">公演情報や選曲条件を1行ずつ入力して、今の進行表と比較できます。Museの条件リンクを貼り付けると新規公演用に切り替わります。</p>
+              <p id="muse-source" hidden class="text-sm text-indigo-800 mt-1"></p>
+            </div>
+            <div class="plan-switch" role="group" aria-label="条件の入力方法">
+              <button id="plan-show" aria-pressed="true">フォームで作る</button>
+              <button id="plan-paste" aria-pressed="false">Muse・テキスト</button>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5" id="plan-more">
+              <details class="data-guide muse-safety">
+                <summary>Museに渡す前に確認すること</summary>
+                <p>コピーしただけでは送信されません。相談に必要な曲名・尺・持ち時間など、共有できる情報だけを貼り付けてください。</p>
+                <p>条件・曲順リンクは公演情報を含みます。内部メモ、連絡先、認証情報は渡さず、画面操作を任せるときは他の公演や名義も見えることに注意してください。</p>
+                <p>保存・配布・投稿の前に担当者が確認してください。</p>
+                <a class="privacy-link" href="./privacy/#muse" target="_blank" rel="noopener noreferrer">Museと外部共有について ↗</a>
+              </details>
+              <button id="muse-start" type="button" class="px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Museで新規公演</button>
+              <button id="order-start" type="button" class="px-3 py-2 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-800 text-xs font-semibold">曲順を一括登録</button>
+              <button id="muse-prompt" type="button" class="px-3 py-2 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-800 text-xs font-semibold">Museへの依頼文をコピー</button>
+              <button
+                id="btn-ai-sample-event"
+                type="button"
+                class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold transition-colors"
+              >
+                新規ライブ情報のみの例
+              </button>
+              <button
+                id="btn-ai-sample"
+                type="button"
+                class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors"
+              >
+                セトリ条件の例
+              </button>
+            </div>
+          </div>
+
+          <div id="order-guide" hidden class="bg-indigo-50 border border-indigo-100 rounded-xl p-3 text-sm leading-relaxed text-indigo-950">
+            <p class="font-bold">曲とMCを1行ずつ、演奏順に貼り付けてください。</p>
+            <p>再生番号は行末に任意で指定できます。例　SE=SE01 00:30 Track=01 ／ 東京は夜の七時 04:05 Track=02</p>
+            <p>「案1」「案2」の見出しで複数案を貼ると、登録する1案を選べます。説明文は省いてください。時間は入力を優先し、曲の時間を省くと曲マスターの値を使います。</p>
+            <p class="mt-1">公演情報は先頭に追加できます。省略時は今日の日付、持ち時間25分の新規公演になります。既存の進行表は変わりません。</p>
+          </div>
+          <div id="muse-guide" hidden class="bg-indigo-50 border border-indigo-100 rounded-xl p-3 text-xs leading-relaxed text-indigo-950">
+            <p class="font-bold">新規公演専用です。既存の進行表は変更しません。</p>
+            <p>公演日・会場・公演名・持ち時間を1行ずつ入力し、必要なら必須曲・除外曲・MC合計・最後の曲も指定してください。曲は1行に1曲、時間は分:秒で入力します。</p>
+            <p class="mt-1">ホーム画面のアプリで続けるときは、Museから受け取った条件リンクを「AI入力」に貼り付けてください。</p>
+          </div>
+          <textarea id="muse-copy-fallback" hidden readonly aria-label="コピー用の依頼文" class="w-full p-2 text-sm rounded-lg border" rows="5"></textarea>
+          <p id="muse-status" role="status" class="text-sm text-indigo-800" hidden></p>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <form id="planner">
+              <h3>新しい公演の条件</h3>
+              <div class="plan-fields">
+                <label>公演日<input id="plan-date" type="date" required></label>
+                <label>会場<input id="plan-venue" placeholder="例　SHIBUYA DESEO" maxlength="120"></label>
+                <label class="full">公演名<input id="plan-name" placeholder="例　ワンマンライブ" maxlength="160"></label>
+                <label>持ち時間（分:秒）<input id="plan-slot" required value="25:00"></label>
+                <label>MC合計（分:秒）<input id="plan-mc" value="01:00"></label>
+              </div>
+              <div id="plan-filter" role="group" aria-label="曲を選ぶ">
+                <button type="button" id="plan-must" aria-pressed="true">必須曲 0</button>
+                <button type="button" id="plan-skip" aria-pressed="false">除外曲 0</button>
+              </div>
+              <p id="plan-tip"></p>
+              <div id="plan-chips"></div>
+              <label>最後の曲<select id="plan-last"></select></label>
+              <p id="plan-error" role="alert"></p>
+              <button id="plan-go" type="submit">セトリを提案する</button>
+              <p>案を選んで登録するまで、公演は追加されません。</p>
+            </form>
+            <div id="plan-raw" class="space-y-2.5">
+              <label id="ai-input-label" for="ai-input-text" class="block text-xs font-bold text-slate-700">1. AIからのテキスト（1行1項目）</label>
+              <textarea
+                id="ai-input-text"
+                rows="8"
+                placeholder="公演日=2026-07-12&#10;会場=SHIBUYA DESEO&#10;公演名=ねむいフェス vol.15&#10;持ち時間=25:00&#10;必須曲=私たちの魔法&#10;必須曲=タイムマシンはいらない&#10;除外曲=Summer Soda&#10;MC合計=01:00&#10;最後の曲=bubbles"
+                class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white p-3 font-mono text-xs sm:text-sm text-slate-800 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none"
+              ></textarea>
+              <button
+                id="btn-ai-parse"
+                type="button"
+                class="w-full sm:w-auto px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors"
+              >
+                内容を解析・曲ID照合する
+              </button>
+            </div>
+
+            <!-- 右：条件確認・曲ID照合結果 -->
+            <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-3 flex flex-col justify-between">
+              <div class="space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-bold text-slate-700">2. 内容確認・曲ID照合</span>
+                  <span id="ai-parse-badge" class="text-[11px] font-semibold text-slate-400">未解析</span>
+                </div>
+                <div id="ai-confirm-body" class="space-y-2 text-xs text-slate-500">
+                  左にテキストを貼り付けて「内容を解析・曲ID照合する」を押してください。
+                </div>
+              </div>
+
+              <div class="pt-3 border-t border-slate-200 space-y-2.5">
+                <div id="muse-transfer" class="space-y-2 text-xs text-slate-600" hidden>
+                  <p>リンクには公演情報と条件が含まれます。共有前に未公開情報がないか確認してください。曲順は開いた端末で再計算します。</p>
+                  <button type="button" id="muse-link" class="w-full font-semibold text-indigo-800 rounded-lg bg-white border border-indigo-200">条件リンクを表示</button>
+                  <div id="muse-link-box" hidden>
+                    <a id="muse-url" class="text-indigo-700 underline" rel="noreferrer">この条件で舞台裏セトリを開く</a>
+                    <input id="muse-link-text" aria-label="条件リンク" readonly class="w-full border rounded-lg p-2 mt-2" />
+                    <button type="button" id="muse-copy" class="text-indigo-700 font-semibold">条件リンクをコピー</button>
+                  </div>
+                </div>
+                <button id="order-register" type="button" hidden disabled class="w-full py-2 px-4 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 text-white text-sm font-semibold shadow-sm">この曲順で新規公演に一括登録</button>
+                <button
+                  id="btn-ai-create-event"
+                  type="button"
+                  disabled
+                  class="w-full py-2 px-4 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors"
+                >
+                  このライブ情報で新規公演を作成
+                </button>
+                <div class="pt-2 border-t border-slate-200/80 space-y-2">
+                  <label class="flex items-center gap-2 text-xs text-slate-700 font-medium cursor-pointer select-none">
+                    <input type="checkbox" id="ai-prefer-fresh" checked class="w-4 h-4 rounded border-slate-300 text-violet-600 focus:ring-violet-500" />
+                    <span>直近3公演とのかぶりにくさを順位に反映する</span>
+                  </label>
+                  <button
+                    id="btn-ai-calc-compare"
+                    type="button"
+                    disabled
+                    class="w-full py-2 px-4 rounded-lg bg-violet-600 hover:bg-violet-700 disabled:bg-slate-300 text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors"
+                  >
+                    再計算して変更前後を比較する
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. 変更前後の比較パネル -->
+        <div id="ai-compare-panel" class="hidden bg-white rounded-xl border border-indigo-200 shadow-sm p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200">
+            <div class="min-w-0">
+              <h3 id="ai-compare-heading" class="text-sm sm:text-base font-bold text-slate-900">3. 変更前後の比較（採用するまで進行表は変わりません）</h3>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto min-w-0">
+              <select
+                id="ai-proposal-select" aria-label="セトリ案"
+                class="flex-1 sm:flex-none rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-mono text-slate-800 focus:border-indigo-500 outline-none"
+              ></select>
+              <button
+                id="btn-ai-adopt"
+                type="button"
+                class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors"
+              >
+                この案を進行表に採用する
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div id="ai-before-box" class="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-2">
+              <div class="flex items-center justify-between font-bold text-slate-700">
+                <span>変更前（現在の進行表）</span>
+                <span id="ai-before-summary" class="font-mono text-slate-500">00:00 / 25:00</span>
+              </div>
+              <div id="ai-before-list"></div>
+            </div>
+            <div id="ai-after-box" class="rounded-xl bg-indigo-50/60 border border-indigo-200 p-3 space-y-2">
+              <div class="flex items-center justify-between font-bold text-indigo-900">
+                <span id="ai-after-title">変更後（AI条件からの提案）</span>
+                <span id="ai-after-summary" class="font-mono text-indigo-700">00:00 / 25:00</span>
+              </div>
+              <div id="ai-after-list"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. 曲マスタータブ -->
+      <section id="tab-master" class="tab-panel hidden space-y-4">
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-bold text-slate-900" id="master-artist-heading">曲マスター</h2>
+              <p class="text-xs text-slate-500 mt-0.5">ここを編集しても過去の公演履歴（当日の値）は変わりません。尺や初期値を自由に調整できます。</p>
+            </div>
+            <button
+              id="btn-add-master"
+              class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors"
+            >
+              ＋ 曲 / SE を追加
+            </button>
+          </div>
+          <!-- スマホ用：カード形式の曲マスター -->
+          <div id="master-mobile-list" class="md:hidden divide-y divide-slate-200 bg-slate-50/40">
+            <!-- JSで描画 -->
+          </div>
+          <!-- PC用：テーブル形式の曲マスター -->
+          <div class="hidden md:block overflow-x-auto">
+            <table class="w-full text-left border-collapse min-w-[1000px]">
+              <thead>
+                <tr class="bg-slate-100/80 border-b border-slate-200 text-[11px] font-bold text-slate-600">
+                  <th class="py-2 px-2.5 w-20">ID</th>
+                  <th class="py-2 px-2 w-20">区分</th>
+                  <th class="py-2 px-2 w-48">正規曲名</th>
+                  <th class="py-2 px-2 w-40">別名（表記揺れ）</th>
+                  <th class="py-2 px-2 w-20">標準尺</th>
+                  <th class="py-2 px-2 w-20">イントロ秒</th>
+                  <th class="py-2 px-2 w-24">標準マイク</th>
+                  <th class="py-2 px-2 w-32">音響初期値</th>
+                  <th class="py-2 px-2 w-32">照明初期値</th>
+                  <th class="py-2 px-2 w-36">標準備考（配布外）</th>
+                </tr>
+              </thead>
+              <tbody id="master-tbody" class="divide-y divide-slate-200 text-sm">
+                <!-- JSで描画 -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. スタッフ配布表タブ（A4横プレビュー） -->
+      <section id="tab-handout" class="tab-panel hidden space-y-4">
+        <div class="no-print bg-white rounded-xl border border-slate-200 shadow-sm p-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">スタッフ配布表（A4横・印刷 / PDF用）</h2>
+            <p class="text-xs text-slate-500 mt-0.5">PDFは用紙設定にかかわらずA4横で作成します。「今回のメモ」「イントロ秒」「マイク」「標準備考」は自動的に除外されます。</p>
+          </div>
+          <button
+            id="btn-print-handout"
+            class="px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors flex items-center gap-2"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+            </svg>
+            <span>ブラウザで印刷</span>
+          </button>
+        </div>
+
+        <details id="preflight" class="no-print"><summary id="preflight-status"></summary><p id="preflight-info"></p><p id="preflight-files"></p></details>
+        <p id="pdf-outdated" class="no-print v20-check" data-fail="true" role="alert" hidden></p>
+        <p id="pdf-verdict" class="no-print v20-check" role="status" hidden></p>
+        <div class="no-print" id="pdf-tools">
+          <label>配布先<select id="pdf-recipient">
+            <option value="all">スタッフ共通</option><option value="artist">アーティスト用</option>
+            <option value="sound">音響スタッフ用</option><option value="light">照明スタッフ用</option><option value="custom" disabled>個別設定</option>
+          </select></label>
+          <details id="pdf-options"><summary>表示項目・文字サイズ・印刷設定</summary><fieldset>
+            <legend>配布する項目</legend>
+            <label><input type="checkbox" data-column="2" checked>Track No</label>
+            <label><input type="checkbox" data-column="3" checked>きっかけ</label>
+            <label><input type="checkbox" data-column="4" checked>音響</label>
+            <label><input type="checkbox" data-column="5" checked>照明</label>
+            <label><input type="checkbox" id="pdf-counts" checked>内訳</label>
+          </fieldset>
+          <label><input id="pdf-id" type="checkbox">PDFに公演ID</label>
+          <label><input id="pdf-mono" type="checkbox">白黒印刷</label>
+          <label>PDFの文字
+            <select id="pdf-size">
+              <option value="auto">自動調整</option>
+              <option value="12">標準</option>
+              <option value="15">大きめ</option>
+            </select>
+          </label>
+          <label>改ページ<select id="pdf-break"><option value="balanced">均等に割り付け</option><option value="fill">上から詰める</option></select></label></details>
+          <button id="pdf-preview">PDFを作る</button>
+          <button id="pdf-download">通常ダウンロード（PDF）</button>
+          <button id="pdf-pack">配布先別に4種類を作成</button>
+          <p class="share-note" id="save-support"></p>
+          <button id="pdf-audit">4種類のPDFとZIPを検証（標準・大きめ）</button>
+          <button id="pdf-share" hidden>作成したPDFを共有</button>
+          <p class="share-note">アーティスト用の進行メモには「きっかけ」を使います。内部メモは配布しません。大きめの文字では複数ページになる場合があります。</p>
+          <p class="share-note" id="pdf-availability"></p>
+          <span id="pdf-status" role="status"></span>
+        </div>
+        <section class="delivery-quick no-print" id="quick-files" hidden>
+          <div><strong id="quick-title"></strong><p id="quick-note" role="status"></p></div>
+          <button id="quick-pick">保存したPDF・ZIPをまとめて確認</button>
+          <button id="quick-later">あとで確認</button>
+          <details id="quick-breakdown"><summary>出力ごとの確認状況</summary><ul id="quick-items"></ul></details>
+        </section>
+        <section class="audit-panel no-print"><h3>配布前チェック</h3>
+          <div id="dispatch-state" role="status"><strong id="dispatch-status"></strong><strong id="dispatch-mode" hidden></strong></div>
+          <div id="dispatch-roles"></div>
+          <details id="dispatch-details"><summary>旧版の変更箇所と再作成が必要な配布先</summary><div id="dispatch-diff"></div></details>
+          <p id="distribution-check" role="status"></p>
+          <div class="report-actions"><button id="distribution-refresh">保存・照合・退避を再確認</button><button id="distribution-open">ファイル別に確認</button></div>
+        </section>
+        <details id="actual-files" class="audit-panel no-print">
+          <summary>配布ファイル一括確認・出力記録</summary>
+          <p class="steps">このタブの公演別記録です。保存したファイルを選ぶと、作成時のバイト列と現在の公演・出力設定を別々に確認できます。外部へ送信しません。再照合するときは対象を指定してください。</p>
+          <p id="target-stats" role="status"></p>
+          <button id="match-batch" class="primary">PDF・配布ZIPをまとめて再照合</button>
+          <section id="edition-choice" hidden></section><p id="file-levels"></p>
+          <details><summary>確認用コピーの履歴（正式配布の対象外）</summary><pre id="inspection-list"></pre></details>
+          <button id="pending-only" aria-pressed="false">未確認のみ表示</button>
+          <button id="batch-evidence">検証ZIPを再確認</button><p id="file-evidence" role="status"></p>
+          <details class="advanced-only"><summary>検証ZIPの再読込履歴</summary><p id="archive-log"></p></details>
+          <select id="repair-select" aria-label="保存し直すファイル" hidden></select><p id="repair-hint"></p>
+          <button hidden id="fix-filename">正しいファイル名で保存し直す</button><p id="delivery-pending"></p>
+          <label>照合対象<select id="delivery-target"></select></label>
+          <div class="report-actions"><button id="match-delivery">保存したPDF・ZIPを選ぶ</button><button id="delivery-export">配布記録をJSON保存</button></div>
+          <div id="delivery-drop">PDF・ZIPをまとめてドロップ<br>配布ZIPは中の4種類も自動照合します。</div>
+          <label class="advanced-only">SHA-256の取得方法（単体・一括共通）
+            <select id="hash-origin"><option value="simulation">画面の値を使った模擬照合</option><option value="external">保存ファイルから独立計算（自己申告）</option></select>
+          </label>
+          <label class="advanced-only" id="hash-tool-label" hidden>計算に使ったツール<input id="hash-tool" type="text" autocomplete="off" maxlength="40" placeholder="例　shasum"></label>
+          <details class="advanced-only"><summary>SHA-256を貼り付けて補助照合</summary>
+            <label>対象を上で指定し、保存したファイルのSHA-256を入力<input type="text" id="digest-input" autocomplete="off" spellcheck="false" maxlength="100" placeholder="64桁の16進数"></label>
+            <button id="digest-check">ハッシュを比較</button><p id="digest-result" role="status"></p>
+            <p>貼り付けによる一致は再読込に含めません。不一致の解決には該当ファイルを選択してください。</p>
+          </details>
+          <details class="advanced-only" id="external-tools"><summary>Muse・Codexの外部照合結果をまとめて取り込む</summary>
+            <p>上の取得方法を選び、結果を貼り付けてください。独立計算の場合は実ファイルのバイト数（bytes）も必須です。出力IDは先頭8文字または全文、SHA-256は64桁です。ZIP内のPDFは個別に指定します。外部一致だけで共有は許可されません。</p>
+            <label>外部照合JSONファイルを選択<input id="batch-json" type="file" accept=".json,application/json"></label>
+            <label>外部照合JSON<textarea rows="4" id="batch-hashes" spellcheck="false" placeholder='[{"output_id":"12345678","bytes":23641,"sha256":"…"}]'></textarea></label>
+            <button id="batch-compare">JSONを一括照合</button><p id="batch-result" role="status"></p>
+          </details>
+          <details><summary>照合済みPDFの共有・受信記録</summary>
+            <p>共有するPDFを1件選びます。共有前にもう一度ファイルを読み、配布先と照合します。ZIPは管理用です。</p>
+            <select aria-label="配布先と対象PDF" id="receipt-target"></select>
+            <input type="file" accept=".pdf" id="share-input" hidden>
+            <button id="share-file">PDFを選んで共有前に確認</button>
+            <button id="receipt-confirm">相手の受信を確認したと記録</button><p id="receipt-note" role="status"></p>
+          </details>
+          <button id="mismatch-only">未解決だけ再確認</button>
+          <button id="exclude-file" hidden>誤って選んだ未登録ファイルを対象外にする</button>
+          <input hidden id="delivery-input" type="file" accept=".pdf,.zip" multiple>
+          <details class="advanced-only"><summary>保存・作成・ファイル照合・最終確認の検証ID</summary><pre id="delivery-verification"></pre></details>
+          <p id="delivery-result" role="status"></p><pre class="advanced-only" id="delivery-list"></pre>
+        </details>
+        <div id="pdf-audit-panel" class="audit-panel no-print" hidden>
+          <p id="pdf-audit-result" role="status"></p>
+          <button id="pdf-audit-save" hidden>配布検証結果をJSON保存</button>
+        </div>
+        <div id="print-sheet-wrapper" class="bg-white rounded-xl border border-slate-200 shadow-sm p-6 sm:p-8 max-w-[1120px] mx-auto">
+          <div id="print-area" class="space-y-4">
+            <div class="flex flex-wrap items-end justify-between border-b-2 border-slate-800 pb-2 gap-2">
+              <div>
+                <div class="text-xs font-semibold text-slate-500 tracking-wider">SETLIST / 進行表</div>
+                <strong id="handout-warning" hidden></strong>
+                <h3 class="text-xl sm:text-2xl font-bold text-slate-900" id="ho-title"></h3>
+                <p id="ho-counts"></p>
+              </div>
+              <div class="text-right text-xs sm:text-sm text-slate-700 space-y-0.5">
+                <div id="ho-meta" class="font-semibold">2026-06-13 / 会場名</div>
+                <div id="ho-event-name" class="text-slate-600">公演名</div>
+                <p id="ho-duration"></p>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="handout-table w-full text-left border-collapse text-xs sm:text-sm">
+                <thead>
+                  <tr class="bg-slate-100 text-slate-800">
+                    <th class="ho-no">曲番</th><th class="border border-slate-400 py-2 px-3 w-[24%]">曲名</th>
+                    <th class="border border-slate-400 py-2 px-3 w-[10%] text-right">時間</th>
+                    <th class="border border-slate-400 py-2 px-3 w-[10%] text-center">Track No</th>
+                    <th class="border border-slate-400 py-2 px-3 w-[14%]">きっかけ</th>
+                    <th class="border border-slate-400 py-2 px-3 w-[19%]">音響リクエスト</th>
+                    <th class="border border-slate-400 py-2 px-3 w-[19%]">照明リクエスト</th>
+                  </tr>
+                </thead>
+                <tbody id="ho-tbody">
+                  <!-- JSで描画 -->
+                </tbody>
+              </table>
+            </div>
+
+            <div class="text-[11px] text-slate-400 text-right pt-1">
+              ※ 内部メモ・イントロ秒・マイク構成は非表示
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. シート出力タブ（3タブ TSV / CSV） -->
+      <section id="tab-export" class="tab-panel hidden space-y-4">
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Googleスプレッドシート出力（3タブ構成）</h2>
+              <p class="text-xs text-slate-500 mt-0.5">TSVをコピーしてスプレッドシートのA1セルにそのまま貼り付けできます。</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btn-copy-tsv" class="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors">
+                TSVをコピー（貼付用）
+              </button>
+              <button id="btn-download-csv" class="px-3.5 py-1.5 rounded-lg bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs sm:text-sm font-semibold transition-colors">
+                CSVダウンロード
+              </button>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5 border-b border-slate-200 pb-2">
+            <button data-export-tab="songs" class="export-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors">タブ1：曲マスター</button>
+            <button data-export-tab="events" class="export-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors">タブ2：公演</button>
+            <button data-export-tab="rows" class="export-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors">タブ3：公演明細</button>
+          </div>
+
+          <textarea
+            id="export-preview"
+            readonly
+            rows="14"
+            class="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 font-mono text-xs text-slate-700 focus:outline-none"
+          ></textarea>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <dialog class="no-print muse-dialog" id="muse-export" aria-labelledby="muse-export-title">
+    <h2 id="muse-export-title" class="font-bold">Muse用セトリ</h2>
+    <p id="muse-export-status" role="status"></p>
+    <textarea id="muse-export-text" aria-label="Muse用セトリ全文" readonly spellcheck="false"></textarea>
+    <p id="muse-export-help">「行」はMCなどを含む進行順、「曲番」は通常楽曲だけの番号です。内部メモやスタッフへの指示は含みません。</p>
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <button type="button" id="btn-copy-again" class="primary">全文をコピー</button>
+      <button type="button" id="btn-download-json">JSONファイルをダウンロード</button>
+      <button type="button" id="btn-close-export" aria-label="Muse出力を閉じる" autofocus>Muse出力を閉じる</button>
+    </div>
+  </dialog>
+  <dialog class="no-print muse-dialog" id="muse-report" aria-labelledby="report-title">
+    <h2 id="report-title" class="font-bold">Muse報告内容を照合</h2>
+    <p id="report-target" class="font-semibold"></p>
+    <p>JSONを貼り付けるか、ファイルを選んでください。表示中の進行表と端末内で比較します。シートの読み書きや公演の変更はありません。</p>
+    <div id="report-drop">
+      <input id="report-file" type="file" accept=".json,application/json" hidden>
+      <button type="button" id="btn-report-file">JSONファイルを選択</button>
+      <span id="file-note" role="status">ここにドラッグ＆ドロップもできます</span>
+    </div>
+    <textarea id="report-input" aria-label="Museの報告用JSON" spellcheck="false" autocapitalize="off" placeholder="ここにMuse用JSONの全文を貼り付け" autofocus></textarea>
+    <div class="report-actions">
+      <button type="button" id="btn-compare-json" class="primary" disabled>照合する</button>
+      <button type="button" id="btn-verified-json" hidden>照合済みJSONをダウンロード</button>
+      <button type="button" id="btn-close-report" aria-label="報告内容照合を閉じる">報告内容照合を閉じる</button>
+    </div>
+    <div id="report-result" role="status" aria-live="polite" tabindex="0" hidden></div>
+    <div id="report-proof" class="proof" hidden></div>
+  </dialog>
+  <dialog class="muse-dialog release-dialog no-print" id="move-dialog" aria-labelledby="move-heading">
+    <div class="dialog-bar"><h2 id="move-heading">移動先を選択</h2><button id="move-cancel">閉じる</button></div>
+    <p id="move-source"></p><p>先頭・末尾のボタン、または曲名で選び、移動後の位置を確認してください。</p>
+    <label for="move-to">どの曲・区間の次に置きますか？</label>
+    <div class="report-actions"><button id="move-first">先頭へ</button><button id="move-last">末尾へ</button></div><select id="move-to"></select><p id="move-preview" role="status"></p>
+    <button id="move-apply" class="primary">この位置へ移動</button>
+  </dialog>
+  <div id="row-undo" class="no-print" hidden><span id="undo-message" role="status"></span><button id="row-revert">元に戻す</button></div>
+  <dialog id="stage-dialog" class="muse-dialog no-print" aria-labelledby="stage-title">
+    <div class="stage-head">
+      <div><p id="stage-date"></p><h2 id="stage-title">ライブ当日</h2></div>
+      <button id="stage-close" aria-label="閉じる">閉じる</button>
+    </div>
+    <button id="wake-toggle" type="button" aria-pressed="false">画面点灯を確認中</button>
+    <div id="stage-time"><div><small id="stage-kind">余裕</small><strong id="stage-left"></strong></div><span id="stage-total"></span></div>
+    <div id="stage-state" role="status"></div>
+    <div id="clock-config">
+      <label><input type="checkbox" id="clock-fixed"> 終演時刻を指定</label>
+      <input type="time" id="clock-until" aria-label="終演時刻（この端末の現地時間）" hidden>
+      <span id="clock-plan"></span>
+    </div>
+    <div id="clock-running" hidden>
+      <div id="clock-face" role="timer"><span id="clock-label">残り</span><strong id="clock-time"></strong></div>
+      <p id="clock-elapsed"></p>
+      <p id="clock-info"></p>
+    </div>
+    <section id="stage-progress" aria-label="進行状況" hidden>
+      <p id="cue-tip">曲やMCの開始時に行をタップすると、押し・巻きが分かります。</p>
+      <div id="cue-panel" hidden>
+        <div id="cue-summary" role="status">
+          <div class="cue-line"><span>NOW</span><strong id="cue-now"></strong></div>
+          <div class="cue-line"><span>NEXT</span><strong id="cue-next"></strong></div>
+          <div id="cue-stats"><strong id="cue-drift"></strong><strong id="cue-margin"></strong></div>
+          <p id="cue-finish"></p>
+        </div>
+      </div>
+      <p id="cue-error" role="alert" hidden></p>
+    </section>
+    <p id="clock-note" role="status" hidden></p>
+    <ol id="stage-list" aria-label="公演の曲順"></ol>
+    <div id="clock-actions">
+      <button id="clock-start">本番スタート</button>
+      <button type="button" id="cue-undo" hidden>曲の記録を戻す</button>
+      <button id="clock-end" hidden>計測を終了</button>
+    </div>
+    <div class="stage-actions">
+      <button id="stage-edit">曲順を編集</button><button id="stage-pdf">PDFを確認</button><button id="stage-post">投稿文</button>
+    </div>
+    <section id="stage-text" hidden>
+      <label>投稿の書式 <select id="caption-style"><option value="standard">公演名と曲順</option><option value="simple">曲順のみ</option><option value="cube">#きゅぶセトリ</option><option value="custom">自分の書式</option></select></label>
+      <div id="caption-custom" hidden>
+        <label>テンプレート<textarea id="caption-format" rows="4" maxlength="1200"></textarea></label>
+        <p>{日付}　{会場}　{公演名}　{名義}　{曲順} を使えます。</p>
+      </div>
+      <button id="caption-remember">この名義の書式を保存</button>
+      <p id="caption-note" role="status">このブラウザだけに保存します。自動投稿はしません。</p>
+      <textarea readonly id="stage-caption" aria-label="投稿文の下書き" rows="8"></textarea><button id="stage-copy">投稿文をコピー</button>
+    </section>
+    <button class="advanced-only" id="stage-history">この公演の提出履歴</button>
+  </dialog>
+  <dialog id="archive-dialog" class="muse-dialog release-dialog no-print" aria-labelledby="archive-title">
+    <div class="dialog-bar"><h2 id="archive-title">提出履歴</h2><button data-dismiss>閉じる</button></div>
+    <p id="archive-info"></p><p id="archive-space" class="steps"></p>
+    <div id="archive-list"></div><p id="archive-feedback" role="status"></p>
+    <button id="archive-clear">この公演の提出ZIPの一時保存を消去</button>
+  </dialog>
+  <dialog id="duplicate-guard" class="no-print muse-dialog guard" aria-labelledby="duplicate-title">
+    <h2 id="duplicate-title">同じ公演が登録されている可能性があります</h2>
+    <p class="review" id="duplicate-info"></p>
+    <p id="duplicate-reason"></p>
+    <div id="duplicate-list"></div>
+    <label id="separate-label" hidden><input type="checkbox" id="separate-show"> 同じ内容で別の公演を作成することを確認しました</label>
+    <div class="report-actions">
+      <button type="button" id="duplicate-cancel" autofocus>キャンセル</button>
+      <button type="button" id="duplicate-continue">別公演として新規登録</button>
+    </div>
+  </dialog>
+  <dialog id="json-dialog" class="muse-dialog release-dialog no-print" aria-labelledby="json-heading">
+    <div class="dialog-bar"><h2 id="json-heading">JSON確認・復元</h2><button data-dismiss>閉じる</button></div>
+    <p class="v17-note">セトリ・検証結果・下書きを自動判別します。下書きには内部メモが含まれます。この端末で確認し、共有は控えてください。</p>
+    <div class="report-actions">
+      <button id="json-pick" class="primary">JSONファイルを選択</button>
+      <input id="json-source" hidden type="file" accept=".json,application/json">
+      <button id="json-latest" disabled>直前に生成したJSONを再確認</button>
+      <button id="json-cases">セトリJSONを自動検証（24件）</button>
+      <button id="json-cases-save" hidden>24件の結果をJSON保存</button>
+      <button id="json-test">生成データを自己検証</button>
+    </div>
+    <p class="v17-note">ファイルをここにドロップするか、全文を貼り付けてください。自己検証では現在のデータをメモリ内でファイルにして読み戻します。</p>
+    <p id="json-recent" class="v17-note"></p>
+    <p class="v17-note">iPhoneでは「ファイル」から選択します。選択できない場合はJSON全文を貼り付けてください。復元には同じシートの下書きJSONが必要です。</p>
+    <textarea id="json-paste" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" aria-label="JSON全文" placeholder="JSONを貼り付け"></textarea>
+    <div class="report-actions"><button id="json-run">貼り付け内容を確認</button><button id="json-clear">クリア</button></div>
+    <pre id="json-output" role="status">読み込み待ち</pre>
+    <button id="json-simulate" hidden>復元を試す（端末・Googleとも変更なし）</button>
+    <pre id="json-sim-result" hidden></pre>
+    <button id="json-restore" class="primary" hidden>復元プレビューに進む</button>
+    <p class="v17-note">確認だけではデータは変わりません。復元の確定後もGoogleには送信しません。</p>
+  </dialog>
+  <dialog id="trial-dialog" class="muse-dialog release-dialog no-print" aria-labelledby="trial-heading">
+    <div class="dialog-bar"><h2 id="trial-heading">安全確認シミュレーション</h2><button data-dismiss>閉じる</button></div>
+    <p class="read-only">練習用データのみ　／　Googleへの書き込み無効</p>
+    <p class="v17-note">架空の公演と10行の明細を使います。警告と対処方法を確認できます。実際の通信や保存は行いません。</p>
+    <label for="trial-case">確認する操作</label>
+    <select id="trial-case">
+      <option value="event">公演1件の削除</option><option value="row">明細1行の削除</option>
+      <option value="song">使用中の曲マスターの削除</option><option value="duplicate">同名公演の重複登録</option>
+      <option value="conflict">Googleシート側の変更</option><option value="other">別端末からの更新</option>
+      <option value="network">送信時の通信エラー</option><option value="mismatch">保存後の照合不一致</option>
+    </select>
+    <button id="trial-run" class="primary">警告を確認</button>
+    <section class="audit-panel"><h3>データ消失と選択復元</h3><p>練習用の2公演・20行を使います。端末の公演やGoogleシートには書き込みません。</p>
+      <button id="loss-test">消失・復元の8項目をテスト</button><pre id="loss-results" role="status"></pre></section>
+    <pre id="trial-result"  role="status">操作を選んでください。</pre>
+  </dialog>
+  <dialog id="work-dialog" class="muse-dialog release-dialog no-print" aria-labelledby="work-title">
+    <div class="dialog-bar"><h2 id="work-title">Muse作業ナビ</h2><button data-dismiss>閉じる</button></div>
+    <p id="work-context"></p><button id="work-archive">提出履歴・再ダウンロード</button>
+    <section class="work-next"><strong id="work-next-text"></strong>
+      <button class="primary" id="work-next">次の作業へ進む</button></section>
+    <ol id="work-steps"></ol>
+    <details id="work-trail"><summary>工程別の履歴・自動報告</summary>
+      <pre id="work-report"></pre><button id="work-copy">報告文をコピー</button><button id="work-save">作業記録をJSON保存</button>
+    </details><pre id="work-diff" hidden></pre>
+    <p class="steps">選択した画面を開きます。Googleへの保存・復元・共有は自動実行しません。</p>
+  </dialog>
+  <dialog id="final-dialog" class="muse-dialog release-dialog no-print" aria-labelledby="final-heading">
+    <div id="report-head"><div class="dialog-bar"><h2 id="final-heading">最終報告</h2>
+      <button id="summary-copy" class="primary">全文をコピー</button><button data-dismiss>閉じる</button></div>
+    <div id="report-tabs" role="tablist" aria-label="検証内容">
+      <button role="tab" aria-controls="report-summary" id="tab-summary">総合結果</button>
+      <button role="tab" aria-controls="report-data" id="tab-data">データ照合</button>
+      <button role="tab" aria-controls="report-files" id="tab-files">配布確認</button>
+      <button role="tab" aria-controls="report-tests" id="tab-tests">自動テスト</button>
+      <button role="tab" aria-controls="report-device" id="tab-device">実機確認</button>
+      <button role="tab" aria-controls="report-output" id="tab-output">証拠出力</button>
+    </div>
+    <button id="inspect-purpose">目的別に確認・ZIP保存</button><p id="report-progress" role="status"></p>
+    <p id="final-feedback" role="status"></p></div>
+    <section id="report-summary" role="tabpanel" aria-labelledby="tab-summary">
+    <p id="final-context" hidden></p>
+    <section class="audit-panel" id="overview">
+      <h3>総合判定</h3>
+      <div id="report-alerts"></div>
+      <details id="report-reminders" hidden><summary>未確認の項目へ移動</summary><div id="reminder-links"></div></details>
+      <p id="phone-summary"></p><details id="phone-detail" hidden><summary>要確認の画面を開く</summary><div id="report-phone"></div></details>
+      <p id="report-next"></p><button id="summary-work">Muse作業ナビを開く</button>
+      <div class="advanced-only"><h3>提出までの作業</h3><p id="workflow-score"></p><p id="workflow-cache"></p><div id="workflow"></div>
+      <details><summary id="workflow-summary"></summary><ul id="workflow-done"></ul></details></div>
+      <details id="report-ok"><summary>照合結果と完了した項目</summary><div id="report-metrics"></div></details>
+      <div class="report-actions"><button id="open-tests">自動テストへ</button><button id="open-output">証拠出力へ</button></div>
+      <details><summary>判定の全文</summary><p id="verdict" role="status"></p></details>
+      <details><summary>未確認・要確認の内訳</summary><p id="todo-list"></p></details>
+    </section></section>
+    <section id="report-files" role="tabpanel" aria-labelledby="tab-files" hidden>
+      <h3>配布ファイル</h3>
+      <p id="readback-totals"></p><div id="proof-levels"></div>
+      <details id="independent"><summary>Codex・Museの独立照合結果を取り込む</summary>
+        <p>別のツールで計算した出力ID・バイト数・SHA-256を取り込みます。元ファイルの再読込や配布承認には含みません。</p>
+        <label>計算したツール<input id="outside-tool" type="text" maxlength="48" placeholder="Codex など"></label>
+        <div id="outside-drop">JSONをここにドロップ、またはファイルを選択
+        <input id="outside-file" type="file" aria-label="独立照合結果JSON" accept=".json">
+        </div>
+        <label>JSON本文を貼り付け<textarea id="outside-paste" rows="4" spellcheck="false" autocomplete="off" maxlength="150000" placeholder='{"files":[{"output_id":"…","bytes":123,"sha256":"…"}]}'></textarea></label>
+        <div class="report-actions"><button id="outside-preview">貼り付けた内容を確認</button><button id="outside-reset">入力を消去</button></div>
+        <p id="outside-review" role="status"></p><button id="outside-apply" disabled>今回の対象に照合結果を記録</button>
+      </details><p id="readback-hint" class="steps"></p>
+      <details id="readback-guide"><summary>出力ごとの確認状況と共有記録</summary><p id="report-files-info"></p></details>
+      <div class="report-actions"><button id="report-pick" class="primary">保存したPDF・ZIPをまとめて確認</button>
+        <button id="report-ledger">配布表で履歴・不一致を確認</button></div>
+      <div class="report-actions"><button id="external-open">Muse・Codexの外部照合へ</button><button id="verify-package">提出ZIPの中身を確認</button></div>
+      <p class="steps">外部照合は自己申告です。一時データや提出ZIPの確認も、配布する元ファイルの再読込と分けて記録します。</p>
+    </section>
+    <section id="report-device" role="tabpanel" aria-labelledby="tab-device" hidden>
+      <h3>実機・ファイルの手動確認</h3>
+      <p id="report-device-info"></p><p id="report-trial"></p>
+      <p class="steps">画面幅のプレビューと実機での操作は別に記録します。</p>
+      <div class="report-actions"><button id="check-device">未確認の実機・ファイル操作へ</button></div>
+    </section>
+    <section id="report-tests" role="tabpanel" aria-labelledby="tab-tests" hidden>
+      <h3>自動テスト</h3><p id="test-phases"></p>
+      <div class="report-actions">
+        <button id="check-all" class="primary">すべて検証</button>
+        <button id="check-stop" hidden>検証を中止</button>
+        <button id="restore-test">復元テストを実行</button>
+        <button id="retry-backup" hidden>バックアップだけ再試行</button>
+
+      </div>
+      <p class="steps">「すべて検証」は239件（ジェスチャー判定の模擬48件を含む）に加え、復元15件・通常と詳細の最大200画面・2公演のPDFも確認します。送信・実復元は行いません。</p>
+      <details><summary>自動検証の実行履歴</summary><p id="batch-history"></p></details><p id="batch-state" role="status"></p>
+      <div id="audit-probe" aria-hidden="true" inert></div>
+      <details><summary>復元テストの内訳</summary><pre id="recovery-detail"></pre></details>
+    <div class="report-actions">
+      <button id="suite-run">239件のみ実行</button>
+      <button id="suite-save" hidden>総合テスト結果をJSON保存</button>
+      <button id="proof-test">異常系テストを一括実行（24件）</button>
+      <button id="proof-save" hidden>テスト結果を保存</button>
+    </div>
+    <div id="suite-result" class="v20-check" role="status" hidden></div>
+    <pre id="proof-test-result" role="status" hidden></pre>
+    <div id="proof-review" hidden>
+      <button id="proof-copy">異常系テスト報告をコピー</button>
+      <label for="proof-copy-source">異常系テスト報告の再照合用（報告文またはテスト結果JSON）</label>
+      <textarea id="proof-copy-source" rows="4" placeholder="コピーした全文を貼り付けてください"></textarea>
+      <button id="proof-compare">異常系テスト報告を再照合</button>
+      <p role="status" id="proof-answer"></p>
+    </div>
+    </section>
+    <section id="report-output" role="tabpanel" aria-labelledby="tab-output" hidden><div><div class="report-actions"><button data-inspect>確認専用ZIP（Google保存不要）</button></div><output class="inspect-status"></output></div>
+    <section class="audit-panel">
+      <section id="packet"><h3>Muse提出用ZIP（1ファイル）</h3>
+        <p>スタッフへの配布禁止。提出ZIPはこの端末に最長24時間保持します。共有端末では提出履歴から消去してください。</p>
+        <div id="packet-tasks"></div><button id="package-history">提出履歴・再ダウンロード</button><p id="package-storage" role="status"></p>
+        <div id="source-list" aria-label="提出用ZIPの収録内容"></div>
+        <p id="cache-status" role="status"></p>
+        <div class="report-actions"><button id="edition-open">提出ファイルを変更</button><button id="output-new" hidden>配布表で再作成</button></div>
+        <button hidden id="use-originals">保存した共通PDFと配布先別ZIPを選ぶ</button>
+        <div class="report-actions"><button class="primary" id="submit-muse">Muse提出用ZIPを作成</button>
+        </div>
+        <input type="file" hidden id="submit-input" accept=".zip">
+        <input type="file" hidden multiple id="submit-sources" accept=".pdf,.zip">
+        <p id="submit-result" role="status"></p>
+        <section id="package-receipt" hidden><strong>添付するファイルはこの1点です</strong>
+          <p id="package-name"></p><button id="package-copy">ファイル名をコピー</button>
+          <details id="package-audit"><summary>作成日時・収録内容・SHA-256</summary><pre id="package-info"></pre></details>
+        </section>
+        <button id="submit-check">保存した提出用ZIPを照合</button><p id="inner-result" role="status"></p>
+        <details><summary>収録ファイルと個別の照合</summary>
+        <button id="bundle-save">検証ZIPのみ保存</button>
+        <p class="steps">個別に3点を照合する場合だけ、先に検証ZIPを保存してください。</p><p id="packet-list"></p>
+        <div class="report-actions"><button id="packet-pick" title="検証ZIPのみ保存した後に個別照合できます" disabled>提出する3点を照合</button><button id="packet-copy">提出用の報告文をコピー</button></div>
+        <input hidden type="file" id="packet-input" multiple accept=".zip,.pdf">
+        <p id="packet-result" role="status"></p></details>
+        <details><summary>報告文を確認</summary><textarea readonly rows="7" aria-label="提出用の報告文" id="packet-report"></textarea></details>
+        <details><summary>一時保存の管理</summary><p>元のPDF・配布ZIPは最長24時間、合計50MBまで保持します。作成済みの提出ZIPは「提出履歴」で別に管理・消去できます。期限を過ぎた分は次回起動・利用時に削除し、容量を超えると古い順に削除します。</p>
+        <button id="clear-originals">全公演の元PDF・配布ZIPの一時保存を消去</button></details>
+      </section>
+      <div class="report-actions">
+        <p id="bundle-info"></p>
+        <button id="bundle-start">今回の照合を開始時点にする</button>
+      </div>
+      <p class="steps">同じタブで保存後に「シートと照合」を行うと最終確認を記録します。</p>
+      <button id="evidence-open">保存した検証ZIPの内容・検証ID・SHA-256を確認</button>
+      <input hidden type="file" id="evidence-input" accept=".zip">
+      <p id="evidence-status" role="status"></p>
+      <p id="bundle-status" role="status"></p>
+    </section>
+
+    <div class="report-actions">
+      <button id="copy-final" class="primary">最終報告をコピー</button>
+      <button id="copy-verification">検証結果JSONをコピー</button>
+      <button id="save-verification">検証結果JSONを保存</button>
+    </div>
+    <details class="side-group" id="proof-full">
+      <summary>検証JSON全文を表示・選択</summary>
+      <p id="proof-size"></p>
+      <textarea readonly id="proof-raw" aria-label="検証JSON全文" spellcheck="false"></textarea>
+    </details>
+    </section>
+    <section id="report-data" role="tabpanel" aria-labelledby="tab-data" hidden>
+    <pre id="final-text" tabindex="0"></pre>
+    <div class="report-actions">
+      <button id="proof-insert">検証JSONを再照合欄に送る</button>
+    </div>
+    <label for="final-input">最終報告文または検証結果JSONを再照合</label>
+    <p>送信する前に全文を貼り付けてください。今回の検証IDと内容を確認します。</p>
+    <textarea id="final-input" spellcheck="false" placeholder="報告文または検証結果JSONを貼り付け"></textarea>
+    <div class="report-actions">
+      <button id="final-compare" class="primary">再照合する</button>
+      <button id="final-choose">検証結果JSONを選択</button>
+      <input type="file" id="final-file" hidden accept=".json,application/json">
+    </div>
+    <pre id="final-result" role="status" hidden></pre>
+    </section>
+  </dialog>
+
+  <dialog id="safety-dialog" class="muse-dialog release-dialog no-print" aria-labelledby="safety-title">
+    <div class="dialog-bar"><h2 id="safety-title">本番運用チェック</h2><button data-dismiss>閉じる</button></div>
+    <div class="sheet-progress"></div><p id="safety-summary" role="status"></p>
+    <ul id="safety-list"></ul>
+    <p>照合結果は表示時点の記録です。最新のシートを確認するには「シートと照合」を押してください。保存は行いません。</p>
+    <div class="report-actions">
+      <button id="safety-check" class="primary">シートと照合</button>
+      <button id="safety-backup">現在の状態をバックアップ</button>
+      <button id="safety-export" disabled>全10項目の結果を保存</button>
+      <button id="safety-final">最終報告を作成</button>
+    </div>
+  </dialog>
+
+  <dialog id="track-dialog" class="muse-dialog release-dialog no-print" aria-labelledby="track-title">
+    <div class="dialog-bar"><h2 id="track-title">Track No 一括採番</h2><button data-dismiss>閉じる</button></div>
+    <p>通常楽曲を演奏順に採番します。MC・その他と対象外の行は変更しません。既存の番号は飛ばします。</p>
+    <p id="track-origin"></p>
+    <div class="report-actions"><button id="track-previous">前回の設定を使用</button><button id="track-default">標準設定に戻す</button></div>
+    <form id="track-options">
+      <label>開始番号 <input id="track-first" type="number" min="1" max="9999" value="1" required></label>
+      <label>桁数 <select id="track-digits"><option value="1">1</option><option value="2" selected>01</option><option value="3">001</option></select></label>
+      <label><input type="checkbox" id="track-se" checked> SEを含む</label>
+      <label><input type="checkbox" id="track-ec" checked> ECを含む</label>
+      <label><input type="checkbox" id="track-keep" checked> 入力済みの番号を維持</label>
+      <label><input type="checkbox" id="track-reuse"> 同じ素材IDの番号を再使用</label>
+    </form>
+    <pre id="track-preview" aria-live="polite"></pre>
+    <button class="primary" id="track-apply">採番の変更内容を確認</button> <button id="track-undo">採番前の状態に戻す</button>
+  </dialog>
+
+  <dialog class="muse-dialog release-dialog no-print" id="device-dialog" aria-labelledby="device-title">
+    <div class="dialog-bar"><h2 id="device-title">実機・ファイル確認</h2><button data-dismiss>閉じる</button></div>
+    <p id="device-env"></p>
+    <button data-touch-check>ジェスチャー・実機チェック</button><button id="iphone-open">iPhone確認ガイドを開く</button>
+    <div id="device-modes" aria-live="polite"></div>
+    <details id="device-import-panel"><summary>別端末の確認記録を取り込む・集計する</summary>
+      <p>同じ版・公演・改訂・照合済みの3表が対象です。各端末で保存した確認記録JSONを選んでください。自己申告として別に表示し、この端末の判定は変更しません。</p>
+      <input type="file" multiple id="device-import" accept=".json" aria-label="別端末の確認記録JSON">
+      <label>確認記録を貼り付ける<textarea id="device-paste" rows="3" placeholder="端末の確認記録JSON" spellcheck="false"></textarea></label>
+      <button id="device-read">貼り付けた記録を取り込む</button>
+      <p id="import-status" role="status"></p><p id="device-combined"></p>
+      <button id="device-summary">端末別集計をJSON保存</button><button id="device-forget">取り込み分をクリア</button>
+    </details>
+    <section class="audit-panel">
+      <h3>この画面での操作確認</h3>
+      <button id="touch-probe" type="button">ここをタップして反応を記録</button>
+      <p id="touch-result" role="status"></p>
+      <p id="keyboard-result" role="status">下の入力欄で入力と表示領域の変化を確認します。入力内容は記録しません。</p>
+    </section>
+    <p>下の欄は手動確認用です。実機で試した項目だけ選択してください。画面幅プレビューと自動テストの結果は含めません。</p>
+    <details id="iphone-guide" class="side-group"><summary>iPhoneでの確認手順</summary>
+      <p>Safariとホーム画面を別々に記録します。実機で行った操作だけ成功にしてください。プレビューは含みません。</p>
+      <ol class="device-steps">
+        <li>Safariでテスト用シートを照合し、タップを記録。縦横に回転し、入力欄をタップしてキーボードの開閉、拡大、表の横スクロールとボタンの見切れを確認します。</li>
+        <li>テスト用公演のJSONを「ファイル」に保存し、データ管理の「JSON確認・復元」で選び直します。読込件数と照合結果を操作記録で確認します。</li>
+        <li>PDFとZIPを「ファイル」に保存。配布表の「ファイル別に確認」→「保存したPDF・ZIPを選ぶ」から「ブラウズ」で保存先を開きます。単体PDFと元のZIPを選び、ZIP内4件を含む出力IDを確認します。</li>
+        <li>「ファイル」でPDFを開き、ZIPはタップして展開。4種類の曲順・Track・改ページ・配布列を目視確認します。復元の確認はテスト用データだけで行います。</li>
+        <li>Safariの確認記録をJSON保存。共有メニューからホーム画面に追加し、アイコンで再起動して同じ公演を照合します。各操作をもう一度試して別のJSONに保存し、2件を「別端末の確認記録」から取り込みます。実際に受信していない共有は未確認にしてください。</li>
+      </ol>
+    </details>
+    <div class="report-actions"><button id="device-to-list">手動確認へ</button><button id="device-to-import">端末間の集計へ</button></div>
+    <details><summary>過去の検証・別モードの記録</summary><pre id="device-past"></pre></details>
+    <p id="device-delivery-state"></p><p id="device-progress" role="status"></p>
+    <section class="audit-panel"><strong>端末別の確認を再開</strong>
+      <p id="device-next" role="status"></p>
+      <button id="device-resume">次の未確認項目へ</button>
+      <button id="device-save-progress">途中まで記録して閉じる</button>
+      <p>この端末の表示モード・検証セット・公演別に自動保存します。PCで確認できない実機操作は未確認のままにしてください。</p>
+    </section>
+    <label><input type="checkbox" id="device-filter"> 未確認の項目だけ表示</label>
+    <div id="device-list"></div>
+    <label>キーボードの表示テスト <input type="text" id="device-keyboard" autocomplete="off" placeholder="ここをタップ"></label>
+    <p>復元はテスト用データで行ってください。次のボタンで確認画面へ移動します。</p>
+    <div class="report-actions"><button id="device-json">JSONの選択・ドロップを試す</button><button id="device-delivery">配布ファイルを照合する</button></div>
+    <h3>今回の操作記録（最新30件）</h3>
+    <p>記録はこのブラウザに残ります。ダウンロード後はファイルを開き、内容を手動で確認してください。共有先への到着は判定できません。</p>
+    <pre id="device-log"></pre>
+    <p id="device-hint" role="status"></p>
+    <div class="report-actions"><button class="primary" id="device-export">確認記録をJSON保存</button><button id="device-clear">今回の記録をクリア</button></div>
+  </dialog>
+
+  <dialog id="share-confirm" class="muse-dialog release-dialog no-print" aria-labelledby="share-heading">
+    <div class="dialog-bar"><h2 id="share-heading">配布前の最終確認</h2><button data-dismiss>キャンセル</button></div>
+    <p id="share-review"></p><button class="primary" id="share-approve">内容と配布先を確認して共有画面を開く</button>
+  </dialog>
+  <dialog id="pack-dialog" class="muse-dialog release-dialog no-print" aria-labelledby="pack-title">
+    <div class="dialog-bar"><h2 id="pack-title">配布先別の進行表</h2><button data-dismiss>閉じる</button></div>
+    <p class="v17-note" id="pack-event"></p>
+    <p>4種類とも曲番・曲名・時間を掲載します。内部メモは含めません。配布前に各PDFを確認してください。</p>
+    <div id="pack-list"></div>
+    <p id="verify-zip"></p><p id="pack-status" role="status"></p>
+    <div class="report-actions"><button id="zip-direct" hidden>ZIPを保存して自動確認</button><button id="pack-zip" class="primary" disabled>4種類をまとめて保存（ZIP）</button></div>
+    <p class="v17-note">ZIPは管理用です。配布時は相手に合うPDFだけを選んでください。保存したPDFを再読込し、配布準備完了後に共有してください。</p>
+  </dialog>
+  <dialog id="pdf-dialog" class="muse-dialog release-dialog preview-dialog no-print" aria-labelledby="pdf-title">
+    <div class="dialog-bar"><h2 id="pdf-title">PDFプレビュー</h2><button data-dismiss>閉じる</button></div>
+    <p id="pdf-name"></p>
+    <div class="report-actions">
+      <button id="pdf-prev">前へ</button><output id="pdf-page"></output><button id="pdf-next">次へ</button>
+      <button id="pdf-minus" aria-label="縮小">−</button><output id="pdf-zoom"></output><button id="pdf-plus" aria-label="拡大">＋</button>
+      <button id="pdf-fit">幅に合わせる</button>
+    </div>
+    <p id="pdf-dimensions" role="status"></p>
+    <div id="pdf-scroll" class="view-scroll"><canvas id="pdf-canvas" aria-label="生成した進行表のPDF"></canvas></div>
+    <div class="report-actions">
+      <button id="pdf-direct" hidden>PDFを保存して自動確認</button><button id="pdf-keep" class="primary">表示中のPDFを保存</button>
+      <button id="print-preview">印刷</button><button id="pdf-send" hidden>PDFを共有</button>
+    </div>
+    <p id="verify-method"></p><p id="pdf-method" class="v17-note"></p><p id="pdf-feedback" role="status"></p>
+  </dialog>
+
+  <dialog id="inspect-dialog" class="muse-dialog release-dialog no-print" aria-labelledby="inspect-heading">
+    <div class="dialog-bar"><h2 id="inspect-heading">目的別の確認</h2><button data-dismiss>閉じる</button></div>
+    <label>今回の目的 <select id="inspect-select"><option value="review">既存データの確認</option><option value="save">新規登録・保存の確認</option><option value="practice">ジェスチャー練習</option><option value="field">ライブ前の実機確認</option></select></label>
+    <p>確認専用です。Googleには送信しません。</p>
+    <details id="step-panel" class="advanced-only">
+      <summary id="step-count">実施状況を確認</summary>
+      <p id="step-note">今回の操作記録と照合します。未確認でも確定できます。実機の結果は本人が記録してください。</p>
+      <div class="report-actions">
+        <button data-review-target="recovery-demo">復旧の練習へ</button>
+        <button data-review-target="review-json">報告・確定へ</button>
+      </div>
+      <div id="step-list"></div><p id="history-changes"></p>
+    </details>
+    <details class="review-tools advanced-only">
+      <summary>検証の引き継ぎ・Muse報告・復旧</summary>
+      <p id="review-state" role="status"></p>
+      <p id="baseline-info" role="status"></p>
+      <button id="review-baseline">今の状態を再起動比較の基準にする</button>
+      <p>タブを閉じても自動で再開します。検証を終了した後、次の照合や練習で新しい集計を始めます。過去の練習履歴は残ります。</p>
+      <div class="report-actions"><button id="review-new">新しい検証を開始</button><button id="review-resume">検証を再開</button><button id="review-end">検証終了</button></div>
+      <div class="report-actions"><button id="review-copy">Muse報告をコピー</button><button id="review-json">報告JSONを保存</button></div>
+      <div class="report-actions"><button class="primary" id="review-seal">検証を完了して証拠を保存</button><select id="archive-choice" aria-label="端末に保存した確定ZIP" hidden></select><button id="review-repeat" hidden>確定ZIPを再保存</button></div>
+      <small>確定したZIPはこの端末に保存されます。未確認項目も報告に残ります。</small>
+      <p id="seal-info" role="status"></p>
+      <textarea id="review-body"  rows="7" aria-label="操作記録から作成した報告文" readonly hidden></textarea>
+      <details><summary>保存障害の模擬テスト</summary>
+        <p>架空のデータで8項目を確認します。公演データや保存領域には障害を起こしません。</p>
+        <button id="simulate-storage">8件を実行</button><output id="simulation-results" aria-live="polite"></output>
+      </details>
+      <details id="recovery-demo"><summary>JSON復旧の練習</summary>
+        <p>架空の履歴だけで比較・復旧を試します。結果のみ今回の検証に残ります。</p>
+        <button id="recovery-run">8件を練習する</button><output id="recovery-status" role="status"></output>
+      </details>
+      <details class="history-rescue" id="history-rescue"><summary>履歴の保護・復旧</summary>
+        <p id="protection-status" role="status"></p>
+        <p id="history-safety"></p>
+        <div class="reserve-card"><strong id="reserve-health"></strong>
+          <progress id="reserve-meter" max="192000" value="0" aria-label="予備コピー容量"></progress>
+          <p id="reserve-detail"></p><p id="reserve-diagnosis" role="status"></p>
+          <button id="reserve-retry">予備コピーを再確認</button>
+          <button id="reserve-quick" class="primary" hidden>復旧内容を確認</button>
+        </div>
+        <button id="history-local">端末の予備コピー・確定ZIPと比較</button>
+        <details><summary>欠落・変更の明細</summary><p id="history-details"></p></details><button id="history-copy">練習履歴をJSON退避</button>
+        <p>この端末の索引と内容が一致する欠落分だけ追加します。旧版で照合元がない記録や内容が異なる記録は取り込みません。</p>
+        <label>確定ZIPまたは練習結果JSONを比較<input id="history-file" type="file" accept=".json,.zip"></label>
+        <label>または練習結果JSONを貼り付け<textarea id="history-source" rows="3" maxlength="20000000" spellcheck="false"></textarea></label>
+        <button id="history-compare">内容を比較する</button>
+        <p id="restore-info" role="status"></p><button id="restore-add" disabled>候補を端末に追加（内容確認）</button>
+      </details>
+      <details><summary>タブと検証の履歴</summary><p id="review-events"></p></details>
+    </details>
+    <p class="journal-state"></p><div id="inspect-checks"></div>
+    <section class="screen-review"><h3>スマホ表示の総合確認</h3>
+      <p id="grid-summary" role="status"></p><div id="grid-groups"></div>
+      <div class="report-actions"><button id="grid-run">200画面をまとめて確認</button>
+      <button id="grid-retry">未確認・旧結果だけ再確認</button><button id="grid-stop" hidden>診断を中止</button></div>
+      <p id="grid-progress" role="status"></p>
+      <div id="grid-probe" inert aria-hidden="true"></div>
+    </section>
+    <p class="journal-warning" role="alert"></p>
+    <div class="report-actions"><button id="inspect-export" class="primary">確認専用ZIPを保存</button></div>
+    <output class="inspect-status" id="inspect-result"></output>
+    <details id="inspect-detail" hidden><summary>収録ファイルと照合結果</summary><pre id="inspect-index"></pre></details>
+  </dialog>
+  <dialog id="lab-history" class="muse-dialog release-dialog no-print" aria-labelledby="lab-history-heading">
+    <div class="dialog-bar"><h2 id="lab-history-heading">練習履歴</h2><button data-dismiss>閉じる</button></div>
+    <p class="journal-stats" id="lab-stats"></p>
+    <section class="evidence-card"><h3>今回の練習</h3><p id="practice-score"></p>
+    <details><summary>課題ごとの成績</summary><div id="practice-breakdown"></div><p>意図的な異常操作を除き、中止を含めて集計します。</p></details></section><p class="journal-warning" role="alert"></p>
+    <div class="report-actions"><button class="advanced-only" data-purpose="practice">目的別の確認</button><button class="primary" id="lab-history-json">全履歴をJSON保存</button><button data-touch-check>実機チェック</button></div>
+    <p class="journal-state"></p><ol id="lab-history-list"></ol><button id="lab-forget">練習履歴だけを削除</button>
+  </dialog>
+  <dialog class="muse-dialog release-dialog no-print" id="role-dialog" aria-labelledby="role-title">
+    <div class="dialog-bar"><h2 id="role-title">使い方を選ぶ</h2><button data-dismiss>閉じる</button></div>
+    <p>公演や保存先はそのままで、表示する機能を切り替えます。</p>
+    <div id="role-options">
+      <button id="role-artist" data-role-choice="artist"><strong>アーティスト</strong><span>曲順・時間を調整して、当日モードや投稿文へ</span></button>
+      <button id="role-team" data-role-choice="team"><strong>運営・制作</strong><span>詳細列、配布先別PDF、保存履歴とシート出力</span></button>
+      <button id="role-muse" data-role-choice="muse"><strong>Muse・検証</strong><span>一括入力、データ照合、検証用のJSON・ZIP</span></button>
+    </div>
+    <p>表示の設定です。Googleの権限は変わりません。</p>
+  </dialog>
+  <dialog class="muse-dialog release-dialog no-print" id="protection-dialog" aria-labelledby="protection-title">
+    <div class="dialog-bar"><h2 id="protection-title">履歴の保護・更新結果</h2><button data-dismiss>閉じる</button></div>
+    <p>このブラウザの練習履歴を確認します。Googleシートと公演は変更しません。</p>
+    <section id="upgrade-card"><h3>更新結果</h3><p id="upgrade-result"></p></section>
+    <div id="protection-slot"></div>
+    <details id="audit-panel"><summary>端末の記録を確認</summary>
+      <p>このブラウザ内の直近80件。操作の時点ごとの件数を記録します。終了時は記録できない場合があります。</p>
+      <ol id="protection-events"></ol>
+    </details>
+  </dialog>
+  <dialog id="feedback-dialog" class="muse-dialog release-dialog no-print" aria-labelledby="feedback-title">
+    <div class="dialog-bar"><h2 id="feedback-title">ご意見・試用メモ</h2><button data-dismiss>閉じる</button></div>
+    <p>このブラウザに下書きを保存します。自動送信はありません。氏名や連絡先は記入しないでください。</p>
+    <label>回答の種類<select id="feedback-role"><option>実利用者</option><option>Muse試験</option></select></label>
+    <label>使った立場<select id="trial-user"><option>未選択</option><option>アーティスト</option><option>運営・制作</option><option>その他</option></select></label>
+    <p>各項目は任意です。1 は「そう思わない」、5 は「そう思う」です。未体験の項目は未回答のままで構いません。</p>
+    <div id="trial-ratings"></div>
+    <label>不要だと感じた機能<textarea id="trial-unused" maxlength="800" rows="2"></textarea></label>
+    <label>追加してほしい機能<textarea id="trial-wanted" maxlength="800" rows="2"></textarea></label>
+    <details><summary>総合評価と気になった操作</summary><fieldset><legend>使いやすさ</legend><div id="feedback-score"></div><small>1 とても難しい　〜　5 とても簡単</small></fieldset>
+    <fieldset><legend>気になった操作（複数選択可）</legend><div id="feedback-topics"></div></fieldset>
+    </details><label>気づいたこと<textarea id="trial-note" rows="4" maxlength="1500" placeholder="迷ったところ、便利だったところなど"></textarea></label>
+    <p id="draft-state" role="status"></p>
+    <div class="report-actions"><button class="primary" id="feedback-copy">回答をコピー</button><button id="trial-save">メモをJSON保存</button><button id="feedback-clear">下書きを消す</button></div>
+    <textarea aria-label="コピー用の回答" id="feedback-output" readonly hidden></textarea>
+  </dialog>
+  <dialog id="touch-dialog" class="muse-dialog release-dialog no-print" aria-labelledby="touch-heading">
+    <div class="dialog-bar"><h2 id="touch-heading">実機チェック</h2><button data-dismiss>閉じる</button></div>
+    <details class="field-transfer"><summary>スマホで開く・記録を取り込む</summary>
+      <div class="field-qr"><svg role="img" aria-label="スマホで実機チェックを開くQRコード" width="185" height="185" viewBox="0 0 37 37" shape-rendering="crispEdges"><rect width="37" height="37" fill="white"/><path transform="translate(4,4)" d="M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM9 0h1v1h-1zM10 0h1v1h-1zM11 0h1v1h-1zM13 0h1v1h-1zM14 0h1v1h-1zM18 0h1v1h-1zM22 0h1v1h-1zM23 0h1v1h-1zM24 0h1v1h-1zM25 0h1v1h-1zM26 0h1v1h-1zM27 0h1v1h-1zM28 0h1v1h-1zM0 1h1v1h-1zM6 1h1v1h-1zM11 1h1v1h-1zM12 1h1v1h-1zM14 1h1v1h-1zM20 1h1v1h-1zM22 1h1v1h-1zM28 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM9 2h1v1h-1zM10 2h1v1h-1zM11 2h1v1h-1zM14 2h1v1h-1zM15 2h1v1h-1zM16 2h1v1h-1zM19 2h1v1h-1zM20 2h1v1h-1zM22 2h1v1h-1zM24 2h1v1h-1zM25 2h1v1h-1zM26 2h1v1h-1zM28 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM8 3h1v1h-1zM10 3h1v1h-1zM11 3h1v1h-1zM13 3h1v1h-1zM16 3h1v1h-1zM17 3h1v1h-1zM18 3h1v1h-1zM19 3h1v1h-1zM20 3h1v1h-1zM22 3h1v1h-1zM24 3h1v1h-1zM25 3h1v1h-1zM26 3h1v1h-1zM28 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM8 4h1v1h-1zM10 4h1v1h-1zM12 4h1v1h-1zM14 4h1v1h-1zM16 4h1v1h-1zM17 4h1v1h-1zM18 4h1v1h-1zM19 4h1v1h-1zM20 4h1v1h-1zM22 4h1v1h-1zM24 4h1v1h-1zM25 4h1v1h-1zM26 4h1v1h-1zM28 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM9 5h1v1h-1zM10 5h1v1h-1zM13 5h1v1h-1zM14 5h1v1h-1zM16 5h1v1h-1zM17 5h1v1h-1zM20 5h1v1h-1zM22 5h1v1h-1zM28 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM23 6h1v1h-1zM24 6h1v1h-1zM25 6h1v1h-1zM26 6h1v1h-1zM27 6h1v1h-1zM28 6h1v1h-1zM9 7h1v1h-1zM12 7h1v1h-1zM15 7h1v1h-1zM19 7h1v1h-1zM0 8h1v1h-1zM1 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM9 8h1v1h-1zM10 8h1v1h-1zM12 8h1v1h-1zM13 8h1v1h-1zM14 8h1v1h-1zM15 8h1v1h-1zM17 8h1v1h-1zM24 8h1v1h-1zM25 8h1v1h-1zM1 9h1v1h-1zM3 9h1v1h-1zM5 9h1v1h-1zM7 9h1v1h-1zM8 9h1v1h-1zM10 9h1v1h-1zM13 9h1v1h-1zM14 9h1v1h-1zM15 9h1v1h-1zM16 9h1v1h-1zM18 9h1v1h-1zM19 9h1v1h-1zM23 9h1v1h-1zM24 9h1v1h-1zM26 9h1v1h-1zM27 9h1v1h-1zM1 10h1v1h-1zM2 10h1v1h-1zM4 10h1v1h-1zM5 10h1v1h-1zM6 10h1v1h-1zM9 10h1v1h-1zM11 10h1v1h-1zM12 10h1v1h-1zM15 10h1v1h-1zM16 10h1v1h-1zM17 10h1v1h-1zM18 10h1v1h-1zM22 10h1v1h-1zM23 10h1v1h-1zM24 10h1v1h-1zM0 11h1v1h-1zM2 11h1v1h-1zM3 11h1v1h-1zM4 11h1v1h-1zM5 11h1v1h-1zM8 11h1v1h-1zM10 11h1v1h-1zM11 11h1v1h-1zM14 11h1v1h-1zM15 11h1v1h-1zM16 11h1v1h-1zM18 11h1v1h-1zM19 11h1v1h-1zM20 11h1v1h-1zM23 11h1v1h-1zM24 11h1v1h-1zM25 11h1v1h-1zM1 12h1v1h-1zM2 12h1v1h-1zM6 12h1v1h-1zM7 12h1v1h-1zM8 12h1v1h-1zM9 12h1v1h-1zM10 12h1v1h-1zM12 12h1v1h-1zM16 12h1v1h-1zM20 12h1v1h-1zM22 12h1v1h-1zM23 12h1v1h-1zM28 12h1v1h-1zM1 13h1v1h-1zM2 13h1v1h-1zM4 13h1v1h-1zM5 13h1v1h-1zM10 13h1v1h-1zM12 13h1v1h-1zM15 13h1v1h-1zM18 13h1v1h-1zM19 13h1v1h-1zM22 13h1v1h-1zM23 13h1v1h-1zM24 13h1v1h-1zM27 13h1v1h-1zM28 13h1v1h-1zM1 14h1v1h-1zM2 14h1v1h-1zM3 14h1v1h-1zM5 14h1v1h-1zM6 14h1v1h-1zM7 14h1v1h-1zM8 14h1v1h-1zM13 14h1v1h-1zM15 14h1v1h-1zM16 14h1v1h-1zM18 14h1v1h-1zM21 14h1v1h-1zM22 14h1v1h-1zM25 14h1v1h-1zM26 14h1v1h-1zM2 15h1v1h-1zM5 15h1v1h-1zM8 15h1v1h-1zM11 15h1v1h-1zM12 15h1v1h-1zM19 15h1v1h-1zM21 15h1v1h-1zM22 15h1v1h-1zM24 15h1v1h-1zM26 15h1v1h-1zM28 15h1v1h-1zM0 16h1v1h-1zM1 16h1v1h-1zM4 16h1v1h-1zM5 16h1v1h-1zM6 16h1v1h-1zM8 16h1v1h-1zM10 16h1v1h-1zM11 16h1v1h-1zM12 16h1v1h-1zM13 16h1v1h-1zM14 16h1v1h-1zM15 16h1v1h-1zM17 16h1v1h-1zM19 16h1v1h-1zM25 16h1v1h-1zM26 16h1v1h-1zM0 17h1v1h-1zM2 17h1v1h-1zM3 17h1v1h-1zM4 17h1v1h-1zM5 17h1v1h-1zM8 17h1v1h-1zM9 17h1v1h-1zM11 17h1v1h-1zM15 17h1v1h-1zM16 17h1v1h-1zM18 17h1v1h-1zM19 17h1v1h-1zM20 17h1v1h-1zM22 17h1v1h-1zM23 17h1v1h-1zM24 17h1v1h-1zM26 17h1v1h-1zM27 17h1v1h-1zM28 17h1v1h-1zM0 18h1v1h-1zM1 18h1v1h-1zM2 18h1v1h-1zM3 18h1v1h-1zM4 18h1v1h-1zM5 18h1v1h-1zM6 18h1v1h-1zM7 18h1v1h-1zM10 18h1v1h-1zM11 18h1v1h-1zM13 18h1v1h-1zM15 18h1v1h-1zM18 18h1v1h-1zM19 18h1v1h-1zM21 18h1v1h-1zM22 18h1v1h-1zM24 18h1v1h-1zM25 18h1v1h-1zM28 18h1v1h-1zM0 19h1v1h-1zM2 19h1v1h-1zM4 19h1v1h-1zM5 19h1v1h-1zM8 19h1v1h-1zM11 19h1v1h-1zM12 19h1v1h-1zM14 19h1v1h-1zM15 19h1v1h-1zM16 19h1v1h-1zM21 19h1v1h-1zM22 19h1v1h-1zM23 19h1v1h-1zM24 19h1v1h-1zM0 20h1v1h-1zM2 20h1v1h-1zM5 20h1v1h-1zM6 20h1v1h-1zM7 20h1v1h-1zM9 20h1v1h-1zM10 20h1v1h-1zM12 20h1v1h-1zM13 20h1v1h-1zM15 20h1v1h-1zM17 20h1v1h-1zM20 20h1v1h-1zM21 20h1v1h-1zM22 20h1v1h-1zM23 20h1v1h-1zM24 20h1v1h-1zM26 20h1v1h-1zM27 20h1v1h-1zM28 20h1v1h-1zM8 21h1v1h-1zM11 21h1v1h-1zM13 21h1v1h-1zM14 21h1v1h-1zM15 21h1v1h-1zM17 21h1v1h-1zM18 21h1v1h-1zM20 21h1v1h-1zM24 21h1v1h-1zM25 21h1v1h-1zM0 22h1v1h-1zM1 22h1v1h-1zM2 22h1v1h-1zM3 22h1v1h-1zM4 22h1v1h-1zM5 22h1v1h-1zM6 22h1v1h-1zM8 22h1v1h-1zM14 22h1v1h-1zM15 22h1v1h-1zM16 22h1v1h-1zM17 22h1v1h-1zM18 22h1v1h-1zM19 22h1v1h-1zM20 22h1v1h-1zM22 22h1v1h-1zM24 22h1v1h-1zM25 22h1v1h-1zM26 22h1v1h-1zM0 23h1v1h-1zM6 23h1v1h-1zM8 23h1v1h-1zM14 23h1v1h-1zM19 23h1v1h-1zM20 23h1v1h-1zM24 23h1v1h-1zM27 23h1v1h-1zM28 23h1v1h-1zM0 24h1v1h-1zM2 24h1v1h-1zM3 24h1v1h-1zM4 24h1v1h-1zM6 24h1v1h-1zM10 24h1v1h-1zM11 24h1v1h-1zM12 24h1v1h-1zM15 24h1v1h-1zM16 24h1v1h-1zM19 24h1v1h-1zM20 24h1v1h-1zM21 24h1v1h-1zM22 24h1v1h-1zM23 24h1v1h-1zM24 24h1v1h-1zM25 24h1v1h-1zM0 25h1v1h-1zM2 25h1v1h-1zM3 25h1v1h-1zM4 25h1v1h-1zM6 25h1v1h-1zM11 25h1v1h-1zM15 25h1v1h-1zM16 25h1v1h-1zM20 25h1v1h-1zM23 25h1v1h-1zM25 25h1v1h-1zM26 25h1v1h-1zM28 25h1v1h-1zM0 26h1v1h-1zM2 26h1v1h-1zM3 26h1v1h-1zM4 26h1v1h-1zM6 26h1v1h-1zM12 26h1v1h-1zM13 26h1v1h-1zM15 26h1v1h-1zM17 26h1v1h-1zM18 26h1v1h-1zM19 26h1v1h-1zM21 26h1v1h-1zM22 26h1v1h-1zM23 26h1v1h-1zM24 26h1v1h-1zM25 26h1v1h-1zM26 26h1v1h-1zM27 26h1v1h-1zM0 27h1v1h-1zM6 27h1v1h-1zM8 27h1v1h-1zM12 27h1v1h-1zM21 27h1v1h-1zM23 27h1v1h-1zM25 27h1v1h-1zM26 27h1v1h-1zM28 27h1v1h-1zM0 28h1v1h-1zM1 28h1v1h-1zM2 28h1v1h-1zM3 28h1v1h-1zM4 28h1v1h-1zM5 28h1v1h-1zM6 28h1v1h-1zM8 28h1v1h-1zM11 28h1v1h-1zM12 28h1v1h-1zM13 28h1v1h-1zM14 28h1v1h-1zM15 28h1v1h-1zM16 28h1v1h-1zM17 28h1v1h-1zM19 28h1v1h-1zM24 28h1v1h-1zM26 28h1v1h-1z" fill="#101834"/></svg><p>カメラで読み取ると実機チェックが開きます。公演やログイン情報は含みません。ホーム画面からは「操作ヘルプ・端末設定」から開けます。</p></div>
+      <button id="field-load">実機記録JSONを取り込む</button><input type="file" accept=".json,application/json" id="field-load-file" hidden>
+      <p id="field-import-status" role="status"></p><div id="field-imports"></div>
+    </details>
+    <details class="device-observation"><summary>入力方式と端末内の記録</summary><p id="touch-scope"></p><p id="touch-observed"></p></details>
+    <label>今回の操作環境 <select id="touch-profile"><option value="unknown">環境を選択</option><option value="iphone">iPhone実機</option><option value="android">Android実機</option><option value="emulation">タッチエミュレーション</option><option value="desktop">PC</option></select></label>
+    <p id="field-counts"></p><section id="observed-prompts" class="evidence-card" hidden></section><p id="claim-age"></p>
+    <details class="quick-check"><summary>実機で先に試す5項目</summary>
+      <p>実際の端末で操作し、結果を1項目ずつ記録してください。</p>
+      <div class="report-actions"><button data-quick-step="3">18→3</button><button data-quick-step="4">EC削除と取消</button>
+      <button data-quick-step="5">縦スクロール</button><button data-quick-step="8">オフライン起動</button><button data-quick-step="11">再起動</button></div>
+      <button data-feedback>ご意見・試用メモ</button>
+    </details><p>機内モードは通信を中断できるときに手動で試し、終了後に通信を戻してください。</p>
+    <p class="journal-warning" role="alert"></p><section class="field-wizard">
+      <b id="field-step"></b><p id="field-hint"></p>
+      <div class="report-actions"><button id="field-prev">前へ</button><button id="field-next">次へ</button><button data-open-lab>練習を開く</button></div>
+      <div id="field-choice"></div><p id="field-detect"></p>
+      <button id="field-snapshot">再起動前の状態を記録</button><p id="field-compare"></p>
+    </section><details id="field-all"><summary>12項目の記録一覧</summary><div id="touch-list"></div></details>
+    <div class="report-actions"><button class="advanced-only" data-purpose="field">目的別の確認</button><button class="primary" id="touch-json">実機記録をJSON保存</button></div>
+  </dialog>
+  <dialog id="jump-dialog" class="muse-dialog no-print" aria-labelledby="jump-heading">
+    <div class="dialog-bar"><h2 id="jump-heading">練習で行を移動</h2><button id="jump-close">閉じる</button></div>
+    <label>移動する行<select id="jump-from"></select></label>
+    <p>ボタン操作はドラッグの成績に含みません。</p>
+    <div class="report-actions"><button id="jump-first">先頭へ</button><button id="jump-last">末尾へ</button></div>
+  </dialog>
+  <dialog id="gesture-lab"  aria-labelledby="lab-title" class="no-print">
+    <div class="lab-head"><h2 id="lab-title">ジェスチャー練習</h2><button data-dismiss>閉じる</button></div>
+    <p>公演データは変わりません。保存状況は「履歴」で確認できます。</p>
+    <div class="lab-tools"><select id="lab-task" aria-label="練習課題"><option value="">自由に練習</option></select>
+      <button id="task-again" hidden>もう一度</button><button id="task-next" hidden>次の課題</button></div>
+    <label class="negative-test advanced-only"><input type="checkbox" id="task-negative">今回の課題は意図的な異常操作</label>
+    <div id="task-instruction" role="status" hidden></div>
+    <div class="lab-tools">
+      <select id="lab-size" aria-label="練習の行数"><option value="5">5行で試す</option><option value="20">20行で試す</option></select>
+      <button id="lab-jump">先頭・末尾へ</button><button id="lab-reset">曲順リセット</button><button id="lab-back" disabled>元に戻す</button>
+    </div>
+    <details id="lab-guide" open><summary>操作ガイド</summary>
+      <p>⠿ を約0.4秒長押し → 青い線まで移動して離す<br>曲名を左へ ←「削除」→ 確認して削除</p>
+      <p>PCはマウスで操作できます。移動は枠の外で離すと中止、削除ボタンは右へ戻すと閉じます。</p>
+    </details>
+    <div class="journal-warning" role="alert"></div><div id="lab-progress" aria-live="polite"></div>
+    <div id="lab-destination"></div><div id="lab-list" aria-label="練習専用リスト"></div>
+    <div id="lab-note" role="status"></div>
+    <div id="lab-confirm" hidden><strong></strong><div class="lab-tools"><button id="lab-no">キャンセル</button><button id="lab-yes">この行を削除</button></div></div>
+    <div class="lab-tools"><button id="lab-log">履歴・保存</button><button id="lab-json" class="advanced-only">練習結果JSON</button><button class="advanced-only" data-inspect>確認専用ZIP</button></div>
+    <output class="inspect-status"></output>
+  </dialog>
+  <dialog id="mobile-dialog" class="muse-dialog release-dialog preview-dialog no-print" aria-labelledby="mobile-title">
+    <div class="dialog-bar"><h2 id="mobile-title">スマホ表示確認</h2><button data-dismiss>閉じる</button></div><div><div class="report-actions"><button data-inspect>確認専用ZIP（Google保存不要）</button></div><output class="inspect-status"></output></div>
+    <p>読み取り専用です。767px以下の通常カードで取っ手を表示します。練習では専用の曲順を操作できます。</p>
+    <div class="report-actions">
+      <label>表示モード <select id="preview-mode"><option value="normal">通常・アーティスト</option><option value="advanced">詳細・Muse</option></select></label>
+      <button data-open-lab>ジェスチャー練習</button>
+      <label>画面幅
+        <select id="mobile-width">
+          <option>320</option><option>375</option><option selected>390</option><option>430</option><option>768</option>
+        </select> px
+      </label>
+      <select id="mobile-view" aria-label="確認する画面">
+        <option value="current">現在の画面</option><option value="card">カード表示</option>
+        <option value="table">表形式</option><option value="handout">スタッフ配布表</option><option value="master">曲マスター</option>
+      </select>
+      <button id="width-check" class="primary">全画面幅を一括確認</button><output id="mobile-result"></output>
+    </div>
+    <details class="side-group">
+      <summary>iPhone実機での確認手順</summary>
+      <p id="device-info"></p>
+      <ol class="steps">
+        <li>Safariとホーム画面版の両方で、保存先・用途・同期状態を確認します。</li>
+        <li>縦横で表とカードを切り替え、長い曲名、画面端、下部メニューを確認します。入力中はキーボードで操作が隠れないか確認します。</li>
+        <li>テスト用シートでJSONを保存し、「ファイル」から選択します。下書きは復元予定を確認してキャンセルします。</li>
+        <li>配布先とPDF全ページを確認して「ファイル」に保存します。共有先を選ぶ前に共有画面を閉じます。</li>
+      </ol>
+      <p>下の診断はプレビューです。44px未満や省略の候補には、意図的に小さくした箇所も含みます。</p>
+    </details>
+    <details class="audit-panel">
+      <summary>複数公演をまとめて診断</summary>
+      <p>対象を選択してください。初期選択は表示中、直近の別公演、明細が最も多い別公演です。1公演につき5幅 × 4画面を確認します。</p>
+      <details id="condition-panel">
+        <summary>接続・保存状態を変えて比較（模擬）</summary>
+        <p>現在の公演で8条件 × 5幅のカードを診断します。実際の認証・保存・通信・計測には影響しません。</p>
+        <div class="report-actions"><button data-purpose="review" class="advanced-only">一括診断・ZIP</button><button id="condition-run">40画面を比較</button><button id="condition-save" hidden>比較結果JSON</button></div>
+        <p id="condition-status" role="status"></p><div id="condition-results"></div>
+        <div id="condition-probe" inert aria-hidden="true"></div>
+      </details>
+      <p class="journal-warning" role="alert"></p>
+<div id="phone-events"></div>
+      <button id="phone-batch">選択した公演を診断</button>
+      <button id="phone-stop" hidden>診断を中止</button>
+      <button id="phone-copy" hidden>診断内容をコピー</button><button id="phone-save" hidden>診断結果をJSON保存</button>
+      <p id="phone-comparison" role="status"></p><pre id="phone-progress" role="status"></pre><div id="phone-issues"></div>
+    </details>
+    <p id="width-summary" role="status"></p><div id="width-grid"></div><p id="width-info" role="status"></p><div id="mobile-probe" aria-hidden="true" inert></div>
+    <div id="mobile-stage" class="view-scroll"></div>
+  </dialog>
+
+  <dialog id="restore-dialog" class="muse-dialog guard no-print" aria-labelledby="restore-title">
+    <h2 id="restore-title">下書きの復元プレビュー</h2>
+    <p id="restore-source"></p>
+    <p id="restore-limit" class="risk-note"></p>
+    <label>復元方法
+      <select id="restore-mode">
+        <option value="single">選んだ公演だけを復元</option>
+        <option value="copy">別公演としてコピーを追加</option>
+        <option value="full">全公演・曲マスターを復元</option>
+      </select>
+    </label>
+    <label>バックアップ内の公演
+      <select id="restore-event"></select>
+    </label>
+    <details class="audit-panel"><summary>全項目の差分を確認（内部メモを含む）</summary><pre id="restore-diff"></pre></details>
+    <p id="restore-plan" class="review" aria-live="polite"></p>
+    <div class="report-actions">
+      <button id="restore-cancel" autofocus>キャンセル</button>
+      <button id="restore-next" class="primary">確認に進む</button>
+    </div>
+  </dialog>
+  <dialog id="action-guard" class="no-print muse-dialog guard" aria-labelledby="action-title">
+    <h2 id="action-title"></h2>
+    <p id="action-review" class="review"></p>
+    <p id="action-note"></p>
+    <div class="report-actions">
+      <button type="button" id="action-cancel" autofocus>キャンセル</button>
+      <button type="button" id="action-approve" class="primary"></button>
+    </div>
+  </dialog>
+  <dialog id="save-guard" class="no-print muse-dialog guard" aria-labelledby="save-title">
+    <h2 id="save-title"></h2>
+    <p id="save-target" class="font-semibold"></p>
+    <p id="target-warning" class="risk-note" hidden></p>
+    <p id="save-changes" class="review"></p>
+    <p id="delete-warning" class="risk-note" hidden></p>
+    <p id="save-warning"></p>
+    <div class="report-actions">
+      <button type="button" id="save-cancel" autofocus>キャンセル</button>
+      <button type="button" class="primary" id="save-approve">本番に保存する</button>
+    </div>
+  </dialog>
+  <!-- ==================== 候補探索（0/1ナップサックDP）モーダル ==================== -->
+  <div id="dp-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-3 sm:p-6">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">余裕時間に合う曲を探す</h3>
+          <p class="text-xs text-slate-500 mt-0.5">未使用の曲から余裕時間に収まる組み合わせを上位10案まで提案します。</p>
+        </div>
+        <button id="btn-close-dp" aria-label="合う曲を探すを閉じる" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-200">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4 flex-1">
+        <!-- 条件設定 -->
+        <div class="bg-indigo-50/60 border border-indigo-100 rounded-xl p-3.5 text-sm space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <div class="text-[11px] font-semibold text-slate-500">現在の余裕時間</div>
+              <div class="text-lg font-bold font-mono text-indigo-700" id="dp-remaining-raw">00:00</div>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 mb-1">予備時間（秒）</label>
+              <input type="number" id="dp-buffer-sec" value="0" min="0" step="10" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-sm font-mono focus:border-indigo-500 outline-none" />
+            </div>
+            <div class="flex items-end">
+              <button id="btn-run-dp" class="w-full py-1.5 px-3 rounded-lg bg-violet-600 hover:bg-violet-700 text-white text-sm font-semibold shadow-sm transition-colors">
+                候補を再計算する
+              </button>
+            </div>
+          </div>
+          <div class="pt-2 border-t border-indigo-100/80 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <label class="flex items-center gap-2 text-slate-700 font-medium cursor-pointer select-none">
+              <input type="checkbox" id="dp-prefer-fresh" checked class="w-4 h-4 rounded border-slate-300 text-violet-600 focus:ring-violet-500" />
+              <span>直近3公演とのかぶりにくさを順位に反映する</span>
+            </label>
+            <span id="dp-recent-info" class="text-[11px] text-slate-500"></span>
+          </div>
+        </div>
+
+        <!-- 候補リスト -->
+        <div id="dp-results" class="space-y-2.5">
+          <!-- JSで描画 -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== Google Picker ＋ Sheets API 連携モーダル ==================== -->
+  <div id="sheets-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-3 sm:p-6">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">保存先とデータ管理</h3>
+          <p class="text-xs text-slate-500 mt-0.5">編集内容はこの端末のブラウザに自動保存されます。</p>
+        </div>
+        <button id="btn-close-sheets" aria-label="シート連携を閉じる" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-200"><span>閉じる</span>
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="sheet-progress"></div><div class="p-5 overflow-y-auto space-y-5 flex-1 text-sm">
+        <div id="google-panel" class="rounded-xl border border-indigo-200 bg-indigo-50/50 p-4 space-y-3">
+          <h4 class="font-bold text-indigo-950">Google スプレッドシート</h4>
+          <p id="g-connected-file" class="text-sm font-semibold"></p>
+          <div class="profile-fields">
+            <label>アーティスト名<input id="profile-artist" type="text" aria-label="アーティスト名"></label>
+            <label id="purpose-box">ファイル用途<select id="sheet-purpose">
+              <option value="unset">未設定</option>
+              <option value="production">本番用</option>
+              <option value="test">テスト用</option>
+            </select></label>
+            <button type="button" id="btn-profile">設定を保存</button>
+          </div>
+          <p class="text-xs text-slate-600" id="profile-hint">設定は保存先ごとにこのブラウザで記憶します。シート名や内容は変わりません。本番用・未設定のほか、既存データの変更や削除がある場合も送信前に確認します。</p>
+          <p id="profile-notice" role="status" hidden>設定が未保存です。シートへの送信前に「設定を保存」を押してください。</p>
+          <p id="profile-result" role="status" hidden></p>
+          <p id="purpose-warning" class="risk-note" hidden></p>
+          <p id="sheets-mode-label" class="text-xs text-slate-600"></p>
+          <section class="data-guide" aria-label="保存先と公開範囲">
+            <div id="privacy-first">
+              <p id="privacy-login"><strong>ログインだけで、アプリ作成者にシートの閲覧権限は付きません。</strong></p>
+              <div class="data-flow" aria-label="この端末とGoogleスプレッドシートの間で直接読み書きします" role="img">
+                <span>この端末</span><span>直接読み書き</span><span>Google<br>スプレッドシート</span>
+              </div>
+              <p>選択・作成したファイルにアクセスします。内容は作成者のサーバーに送りません。</p>
+            </div>
+            <details id="privacy-more">
+              <summary id="privacy-access">許可の範囲と解除方法</summary>
+              <h5>Googleに許可する操作</h5>
+              <p>このアプリで使う特定のファイルの閲覧・編集・作成・削除を含みます。以前に許可したファイルも対象です。ドライブ全体へのアクセスは求めません。</p>
+              <h5>誰が見られるか確認する</h5>
+              <p>Googleシートの「共有」で、アクセスできる人・グループと「一般的なアクセス」を確認します。自分だけで使う場合は「制限付き」にし、他の人に権限がないことも確認してください。</p>
+              <p><strong>シートの共有相手は内部メモも読めます。</strong>見せたくない場合は配布用PDFを使ってください。</p>
+              <a id="privacy-file" class="privacy-link" hidden target="_blank" rel="noopener noreferrer">現在のシートをGoogleで開く ↗</a>
+              <h5>連携をやめるには</h5>
+              <p>接続中に「接続を解除」を押すと、このタブでの接続が切れます。下書きは端末に残ります。Google側の許可も取り消す場合は、下のリンクで該当アプリを選び、アクセス権を削除してください。シートの共有設定は別に管理します。</p>
+              <a class="privacy-link" href="https://myaccount.google.com/connections" target="_blank" rel="noopener noreferrer">Googleの接続を管理 ↗</a>
+            </details>
+            <a class="privacy-link" href="./privacy/" target="_blank" rel="noopener noreferrer">プライバシーポリシー ↗</a>
+          </section>
+          <div id="g-sync-status" role="status" class="hidden rounded-lg p-3 text-sm bg-white"></div>
+          <div class="flex flex-wrap gap-2">
+            <button id="btn-auth" aria-describedby="privacy-login" class="px-4 py-2 rounded-lg bg-indigo-600 text-white font-semibold">Googleでログイン</button>
+            <button id="btn-choose-account" hidden class="px-3 py-2 rounded-lg bg-white border border-slate-300">アカウントを選んで接続</button>
+            <button id="btn-launch-picker" hidden class="px-4 py-2 rounded-lg bg-indigo-600 text-white font-semibold">Google Pickerでシートを選択</button>
+            <button id="btn-sheets-push" hidden class="px-4 py-2 rounded-lg bg-emerald-600 text-white font-semibold">シートに保存</button>
+            <button id="btn-sheets-pull" hidden class="px-3 py-2 rounded-lg bg-white border border-slate-300">シートから再読み込み</button>
+            <a id="sheet-link" hidden target="_blank" rel="noopener noreferrer" class="px-3 py-2 text-indigo-700 underline">Googleで開く ↗</a>
+          </div>
+          <section id="draft-tools" hidden aria-labelledby="draft-heading">
+            <h4 id="draft-heading" class="font-bold">下書きと保存履歴</h4>
+            <p id="draft-summary"></p>
+            <div class="tools">
+              <button type="button" id="draft-diff">変更内容を確認</button>
+              <button type="button" id="draft-download">下書きをJSONで保存</button>
+              <button type="button" id="draft-restore">JSONから復元</button>
+              <input type="file" id="draft-file" accept=".json,application/json" hidden>
+              <button type="button" id="draft-recover" hidden>退避した下書きを復元</button>
+            </div>
+            <div class="report-actions"><button id="loss-open">前回との差・選択復元</button></div>
+            <p id="loss-status"></p>
+            <p class="text-xs text-slate-600">バックアップには全公演・曲マスター・内部メモが含まれます。共有せず保管してください。復元は同じシートの端末下書きに限ります。</p>
+            <div class="tools">
+              <button id="json-sheet">JSON確認・復元</button><button id="backup-now">現在の状態をバックアップ</button>
+              <button id="sheet-safety">本番運用チェック</button>
+            </div>
+            <p class="hint">端末の履歴は直近10件です。上限に達すると古い順に入れ替わります。現在ない公演は別枠で保護します。必要な版は先にJSONで保管してください。</p>
+            <p id="backup-result" role="status"></p>
+            <details id="backup-shelf">
+              <summary>端末内バックアップ（このシートの直近10件）</summary>
+              <p>内部メモを含む3表をこのブラウザに保存します。シート保存前にも自動で作成します。端末の紛失やデータ消去に備え、JSONも別途保管してください。</p>
+              <div id="backup-list"></div>
+            </details>
+            <details id="draft-paste">
+              <summary>下書きJSONを貼り付けて確認</summary>
+              <textarea aria-label="復元用の下書きJSON" id="backup-input" rows="4" autocomplete="off" spellcheck="false" placeholder="backstage-draft のJSON専用"></textarea>
+              <button id="backup-preview">復元プレビュー</button>
+            </details>
+            <details id="history-panel">
+              <summary>保存・照合の履歴（この端末の直近20件）</summary>
+              <p>このシートの処理日時は日本時間です。内部メモの本文は記録しません。</p>
+              <div id="audit-list"></div>
+            </details>
+            <details id="last-audit" hidden>
+              <summary>前回の保存結果と差分</summary>
+              <pre id="last-diff"></pre>
+            </details>
+          </section>
+          <details id="create-panel" hidden class="rounded-lg border border-indigo-200 bg-white p-3">
+            <summary class="cursor-pointer text-indigo-700 font-semibold">新しい専用シートを作成</summary>
+            <label class="block mt-3 text-xs">シート名
+              <input type="text" id="sheet-name" maxlength="100" placeholder="アーティスト名_セットリスト" class="block w-full rounded-lg border border-slate-300 px-3 py-2 mt-1 text-sm">
+            </label>
+            <label class="flex items-center gap-2 py-3 text-xs"><input id="copy-current" type="checkbox">現在の曲・全公演・内部メモもコピーする</label>
+            <button id="btn-create" class="px-4 py-2 rounded-lg bg-indigo-600 text-white font-semibold">自分のDriveに作成して開く</button>
+          </details>
+          <p class="text-xs text-slate-600">専用の「曲マスター」「公演」「公演明細」を使用します。内部メモもシートの共有相手に見えます。同時編集は避けてください。</p>
+          <div class="flex flex-wrap gap-2">
+            <button id="btn-local" hidden class="px-3 rounded-lg border border-slate-300 bg-white">端末保存のデータに戻る</button>
+            <button id="btn-logout" hidden class="px-3 text-slate-600 underline">接続を解除</button>
+          </div>
+        </div>
+        <div id="local-info" class="text-xs space-y-2 text-slate-600">
+          <p>端末用のデータと各シートの下書きはこのブラウザに別々に保存します。接続解除後も下書きが残ります。共有端末での利用はお控えください。</p>
+          <button id="local-export" class="px-3 rounded-lg border border-slate-300 bg-white">シート出力を開く</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== スマホ用ボトムナビゲーション ==================== -->
+  <nav
+    class="no-print md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200 shadow-[0_-2px_10px_rgba(15,23,42,0.06)]"
+    aria-label="スマホ用メインメニュー"
+  >
+    <div class="grid grid-cols-5 h-16">
+      <button data-tab="editor" data-nav-style="mobile" class="nav-tab flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition-colors">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+        </svg>
+        <span>進行表</span>
+      </button>
+      <button data-tab="ai-paste" data-nav-style="mobile" class="nav-tab flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition-colors">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+        </svg>
+        <span>AI入力</span>
+      </button>
+      <button data-tab="master" data-nav-style="mobile" class="nav-tab flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition-colors">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
+        </svg>
+        <span>曲一覧</span>
+      </button>
+      <button data-tab="handout" data-nav-style="mobile" class="nav-tab flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition-colors">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+        </svg>
+        <span>配布表</span>
+      </button>
+      <button data-tab="export" data-nav-style="mobile" class="nav-tab flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition-colors">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+        </svg>
+        <span>出力</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== トースト通知 ==================== -->
+  <div class="journal-warning no-print" id="journal-banner" role="alert"></div>
+  <div id="toast" role="status" class="no-print fixed bottom-20 md:bottom-5 right-4 sm:right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-200 pointer-events-none">
+    <div class="bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2">
+      <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+      <span id="toast-msg">保存済み</span>
+    </div>
+  </div>
+
+  <!-- 曲名入力補助用datalist -->
+  <datalist id="song-title-datalist"></datalist>
+
+  <!-- ==================== アプリケーションロジック ==================== -->
+
+</body>
+</html>
