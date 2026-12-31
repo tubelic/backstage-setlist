@@ -144,12 +144,70 @@ details p{padding:0 2em 20px 0}
 @media(max-width:360px){.brand{font-size:16px}.brand svg{width:24px}.top .btn{padding:6px 9px}.board{padding:18px 13px}.meters b{font-size:34px}.control{gap:3px}.control button{width:44px}.board .tag{letter-spacing:.03em}.board .settings button{font-size:13px}.song strong{font-size:16px}.board .time{font-size:12px}.compare-table thead th{font-size:12px}.hero h1{font-size:52px}}
 @media(min-width:481px) and (max-width:790px){.hero h1{font-size:min(9vw,59px)}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* 操作動画 */
+.intro-actions{display:flex;gap:12px;flex-wrap:wrap;margin:28px 0 10px}
+.hero .intro-actions .try{margin:0}
+.intro-actions .watch{gap:8px;background:transparent;box-shadow:inset 0 0 0 1px var(--ink);color:var(--ink)}
+.intro-actions .watch:hover{background:var(--mint);color:var(--ink)}
+.lesson-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:12px 0 30px}
+.lesson-heading h2{margin:0}
+.lesson-heading p{color:var(--dim);font-size:15px}
+.lesson-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,2.2vw,30px);align-items:start}
+.lesson{min-width:0}
+.lesson-art,.lesson-art img{display:block;width:100%;height:auto;border-radius:12px;aspect-ratio:16/9}
+.lesson-art{background:#171a31}
+.lesson-art:hover img{opacity:.88}
+.lesson h3{margin:15px 0 6px;font-size:clamp(19px,1.68vw,23px);letter-spacing:-.04em}
+.lesson h3 small{display:block;margin-bottom:5px;font:700 13px/1.4 var(--mono);color:#a83516;letter-spacing:.03em}
+.lesson h3 span{white-space:nowrap}.lesson h3 time{font-weight:500;color:var(--dim)}
+.lesson>p{font-size:15px;line-height:1.75;color:var(--dim);letter-spacing:.01em}
+.lesson-actions{display:grid;grid-template-columns:minmax(86px,1fr) minmax(max-content,1.56fr);align-items:stretch;gap:10px;margin:17px 0 14px}
+.lesson-actions a{display:flex;align-items:center;justify-content:center;gap:7px;border-radius:8px;min-height:50px;padding:7px 10px;line-height:1.38;text-decoration:none;font-size:15px;font-weight:700;letter-spacing:0}
+.lesson-actions svg,.watch svg{flex:none;width:18px;height:18px}
+.lesson-play{background:var(--ink);color:white}
+.lesson-play:hover{background:#393b50;color:white}
+.lesson-save{border:1px solid #95969b;background:transparent}
+.lesson-save:hover{background:#e4f5e9;color:var(--ink);border-color:var(--ink)}
+.lesson-save{white-space:nowrap}.lesson-save small{color:var(--dim);font:500 12px/1.35 var(--mono)}
+.lesson details{border-bottom:0}
+.lesson summary{min-height:46px;padding:8px 0;gap:12px;font-size:14px}
+.lesson summary:hover{color:#a83516}
+.lesson details ol{list-style:none;padding:0;border-bottom:1px solid var(--edge)}
+.lesson details a{display:flex;gap:13px;align-items:center;min-height:44px;border-top:1px solid var(--edge);font-size:14px;line-height:1.55;padding:7px 3px;text-decoration:none}
+.lesson details a:hover{text-decoration:underline;background:#efeee7}
+.lesson details time{font:600 13px/1.5 var(--mono);color:#a83516}
+.lesson-info{margin-top:19px;font-size:14px;line-height:1.7;color:var(--dim)}
+#lesson-player{margin:auto;padding:0;width:min(1000px,94vw,calc((100dvh - 158px)*16 / 9));min-width:min(94vw,380px);max-width:96vw;max-height:96vh;max-height:96dvh;color:#fff;border:0;border-radius:13px;background:#151727;overscroll-behavior:contain}
+#lesson-player::backdrop{background:rgba(12,14,23,.82)}
+html:has(#lesson-player[open]){overflow:hidden}
+#lesson-player .player-top,#lesson-player .player-links{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:7px 18px}
+#lesson-player .player-top{position:sticky;top:0;background:#151727;z-index:1}
+#lesson-title{font-size:18px;margin:0}
+#lesson-player button,#lesson-player a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;color:#fff;font:inherit;font-weight:650;font-size:14px;letter-spacing:0;white-space:nowrap;padding:0;gap:6px;border:0;background:transparent}
+#lesson-player button:hover,#lesson-player a:hover{color:var(--mint)}
+#lesson-player .player-links{flex-wrap:wrap;gap:0 18px}
+#lesson-player .player-links button{color:var(--mint)}
+#lesson-player .player-links a:last-child{margin-left:auto}
+#lesson-player .player-links [hidden]{display:none}
+#lesson-screen{position:relative;width:100%;background:#000;aspect-ratio:16/9;min-height:200px}
+#lesson-screen iframe,#lesson-screen video{position:absolute;inset:0;border:0;width:100%;height:100%;display:block}
+@media(min-width:791px) and (max-width:1030px){nav{gap:16px;font-size:13px}.intro-actions{gap:9px}.intro-actions .btn{font-size:14px;padding-inline:15px;gap:8px}.lesson-actions{grid-template-columns:1fr;gap:8px}.lesson h3{font-size:18px}.lesson>p{font-size:14px}.lesson-actions a{min-height:46px}}
+@media(min-width:791px) and (max-width:880px){nav{gap:12px}.top .btn{padding-inline:12px;gap:9px}}
+@media(max-width:790px){.intro-actions{margin:21px 0 8px}.lesson-heading{margin:12px 0 22px;gap:6px}.lesson-heading p{font-size:14px}.lesson-list{grid-template-columns:1fr;gap:26px}.lesson h3{font-size:22px;margin-top:14px}.lesson-info{margin-top:10px}.lesson-actions{margin-top:14px}}
+@media(max-width:480px){.intro-actions{gap:9px;margin-top:18px}.intro-actions .btn{padding:8px 14px;gap:8px;font-size:15px;min-height:50px}.intro-actions .watch{flex:1 0 auto}.lesson h3{font-size:20px}#lesson-player .player-top,#lesson-player .player-links{padding:6px 11px;gap:0 12px}#lesson-title{font-size:16px}#lesson-player a,#lesson-player button{font-size:13px}#lesson-player .player-links a:last-child{display:none}}
+@media(max-width:365px){.intro-actions .btn{padding-inline:8px;font-size:14px;gap:4px}.lesson-actions a{padding-inline:7px;font-size:14px}.lesson-actions{gap:8px}}
+@media(orientation:landscape) and (max-height:500px){#lesson-player{width:min(94vw,calc((96dvh - 96px)*16 / 9));min-width:0}#lesson-player .player-top,#lesson-player .player-links{padding-block:1px}#lesson-title{font-size:15px}#lesson-player .player-links a:last-child{display:none}}
+
+@media(min-width:791px){.lesson-list{row-gap:0}.lesson{display:grid;align-items:start;grid-template-rows:subgrid;grid-row:span 5}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+#lesson-player .player-links:has(.player-switch[hidden]) a:last-child{display:inline-flex}
 </style>
 </head>
 <body id="top">
 <header><div class="wrap top">
 <a class="brand" href="#top" aria-label="舞台裏セトリ 先頭へ"><svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#191b2a"/><path d="M8 15v6M13 9v18M18 13v10M23 7v22M28 15v6" stroke="#adf3c5" stroke-width="2.8" stroke-linecap="round"/></svg>舞台裏セトリ</a>
-<nav aria-label="メイン"><a href="#compare">曲の選び方</a><a href="#guide">使い方</a><a href="#roles">役割別ガイド</a><a href="#faq">よくある質問</a><a class="btn" href="https://cubelic-fan.com/backstage/">アプリを開く <span aria-hidden="true">↗</span></a></nav>
+<nav aria-label="メイン"><a href="#compare">曲の選び方</a><a href="#videos">動画で学ぶ</a><a href="#guide">使い方</a><a href="#roles">役割別ガイド</a><a href="#faq">よくある質問</a><a class="btn" href="https://cubelic-fan.com/backstage/">アプリを開く <span aria-hidden="true">↗</span></a></nav>
 </div></header>
 <main>
 <div class="wrap">
@@ -158,8 +216,8 @@ details p{padding:0 2em 20px 0}
 <div class="tag intro">直近3公演のセトリと比べて選曲</div>
 <h1 id="title">あと8分、<br>何を歌う<span>？</span></h1>
 <p class="lead">定番曲は残して、あと2曲は前回と違う曲に。<br>舞台裏セトリが、余った時間に収まる組み合わせを<strong>最大10案</strong>ご提案。最近歌った回数も、曲ごとにわかります。</p>
-<a class="btn try" href="https://cubelic-fan.com/backstage/">アプリで選曲を試す <span aria-hidden="true">↗</span></a>
-<p class="note">初めての方は「使い方ガイド」へ。<br>Googleログインは不要です。</p>
+<div class="intro-actions"><a class="btn try" href="https://cubelic-fan.com/backstage/">アプリで選曲を試す <span aria-hidden="true">↗</span></a><a class="btn watch" href="#videos"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M6 3.8c0-1 1.1-1.6 2-1l13 8.1a1.3 1.3 0 0 1 0 2.2L8 21.2c-.9.6-2 0-2-1z"/></svg>動画で学ぶ</a></div>
+<p class="note">デモはGoogleログインなしで試せます。</p>
 <div class="guide-links">
 <a class="guide-link" href="manual/">画像で見る使い方　↗</a>
 <a class="guide-link" href="backstage-setlist-v91.pdf" download>v91 操作ガイド PDF ↓</a>
@@ -205,6 +263,79 @@ details p{padding:0 2em 20px 0}
 </article>
 </div>
 <div class="demo-step"><div><strong>アプリで試すなら「合う曲を探す」へ</strong><p>原宿眠眠のデモ「おとなり」は、SEを含めて28分09秒。30分枠にはもう1曲入りません。試しに持ち時間を36分、予備時間を30秒にすると、「Summer Soda」と「Shining」を足しても36秒残ります。<a href="manual/#songs91">デモ16曲の配信版の長さを見る</a></p></div><a class="btn" href="https://cubelic-fan.com/backstage/?practice=1" target="_blank" rel="noopener">デモを試す <span aria-hidden="true">↗</span></a></div>
+</section>
+<section class="section" id="videos" aria-labelledby="videos-title">
+<div class="tag">VIDEO LESSONS</div>
+<div class="lesson-heading"><h2 id="videos-title">動画で学ぶセトリ作り</h2><p>全3回・計16分　日本語音声・字幕付き</p></div>
+<div class="lesson-list">
+<article class="lesson" id="lesson-1" data-youtube="P_nRHwfz4I4" data-name="第1回　デモから始めるセトリ作り" aria-labelledby="lesson-label-1">
+<a class="lesson-art" href="https://youtu.be/P_nRHwfz4I4" data-play="0" aria-label="第1回　デモから始めるセトリ作りを再生（YouTube、6分）" tabindex="-1"><img src="backstage-01-first-setlist-v91.jpg" width="1920" height="1080" loading="lazy" decoding="async" alt=""></a>
+<h3 id="lesson-label-1"><small>第1回　<time datetime="PT6M">6分</time></small>デモから始めるセトリ作り</h3>
+<p>原宿眠眠のデモで、前回と違う曲を選びます。自分の曲の登録から、スタッフ用の進行表作りまで。</p>
+<div class="lesson-actions">
+<a class="lesson-play" href="https://youtu.be/P_nRHwfz4I4" data-play="0" aria-label="第1回　デモから始めるセトリ作りを再生（YouTube、6分）"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M6 3.8c0-1 1.1-1.6 2-1l13 8.1a1.3 1.3 0 0 1 0 2.2L8 21.2c-.9.6-2 0-2-1z"/></svg>再生</a>
+<a class="lesson-save" href="backstage-01-first-setlist-v91.mp4" download="backstage-01-first-setlist-v91.mp4" aria-label="第1回　デモから始めるセトリ作りをダウンロード（MP4、23.7 MB）"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>MP4を保存 <small>23.7 MB</small></a>
+</div>
+<details><summary>目次から再生（11章）</summary>
+<ol aria-label="第1回の目次">
+<li><a href="https://youtu.be/P_nRHwfz4I4" data-play="0"><time datetime="PT0S">00:00</time>舞台裏セトリの使い方</a></li>
+<li><a href="https://youtu.be/P_nRHwfz4I4?t=17" data-play="17"><time datetime="PT17S">00:17</time>デモを開く</a></li>
+<li><a href="https://youtu.be/P_nRHwfz4I4?t=47" data-play="47"><time datetime="PT47S">00:47</time>過去公演と比較</a></li>
+<li><a href="https://youtu.be/P_nRHwfz4I4?t=85" data-play="85"><time datetime="PT85S">01:25</time>余裕に合う曲を探す</a></li>
+<li><a href="https://youtu.be/P_nRHwfz4I4?t=142" data-play="142"><time datetime="PT142S">02:22</time>時間オーバーを解消</a></li>
+<li><a href="https://youtu.be/P_nRHwfz4I4?t=162" data-play="162"><time datetime="PT162S">02:42</time>自分の曲を登録</a></li>
+<li><a href="https://youtu.be/P_nRHwfz4I4?t=214" data-play="214"><time datetime="PT214S">03:34</time>公演と曲順を作る</a></li>
+<li><a href="https://youtu.be/P_nRHwfz4I4?t=267" data-play="267"><time datetime="PT267S">04:27</time>公演履歴を活用</a></li>
+<li><a href="https://youtu.be/P_nRHwfz4I4?t=285" data-play="285"><time datetime="PT285S">04:45</time>スタッフ用の配布表</a></li>
+<li><a href="https://youtu.be/P_nRHwfz4I4?t=313" data-play="313"><time datetime="PT313S">05:13</time>ライブ当日の計測</a></li>
+<li><a href="https://youtu.be/P_nRHwfz4I4?t=342" data-play="342"><time datetime="PT342S">05:42</time>デモを試す</a></li>
+</ol>
+</details>
+</article>
+<article class="lesson" id="lesson-2" data-youtube="S3Yl97aQGw8" data-name="第2回　Googleスプレッドシートと連携" aria-labelledby="lesson-label-2">
+<a class="lesson-art" href="https://youtu.be/S3Yl97aQGw8" data-play="0" aria-label="第2回　Googleスプレッドシートと連携を再生（YouTube、5分）" tabindex="-1"><img src="backstage-02-google-sheets-v90.jpg" width="1920" height="1080" loading="lazy" decoding="async" alt=""></a>
+<h3 id="lesson-label-2"><small>第2回　<time datetime="PT5M">5分</time></small>Google<wbr><span>スプレッドシートと連携</span></h3>
+<p>MCを30秒延ばしてシートに保存。別の端末で開いても変更が残っているか確かめます。</p>
+<div class="lesson-actions">
+<a class="lesson-play" href="https://youtu.be/S3Yl97aQGw8" data-play="0" aria-label="第2回　Googleスプレッドシートと連携を再生（YouTube、5分）"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M6 3.8c0-1 1.1-1.6 2-1l13 8.1a1.3 1.3 0 0 1 0 2.2L8 21.2c-.9.6-2 0-2-1z"/></svg>再生</a>
+<a class="lesson-save" href="backstage-02-google-sheets-v90.mp4" download="backstage-02-google-sheets-v90.mp4" aria-label="第2回　Googleスプレッドシートと連携をダウンロード（MP4、20.2 MB）"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>MP4を保存 <small>20.2 MB</small></a>
+</div>
+<details><summary>目次から再生（9章）</summary>
+<ol aria-label="第2回の目次">
+<li><a href="https://youtu.be/S3Yl97aQGw8" data-play="0"><time datetime="PT0S">00:00</time>星空ライブをもう一度開く</a></li>
+<li><a href="https://youtu.be/S3Yl97aQGw8?t=20" data-play="20"><time datetime="PT20S">00:20</time>保存先を選ぶ</a></li>
+<li><a href="https://youtu.be/S3Yl97aQGw8?t=37" data-play="37"><time datetime="PT37S">00:37</time>Googleに接続する</a></li>
+<li><a href="https://youtu.be/S3Yl97aQGw8?t=59" data-play="59"><time datetime="PT59S">00:59</time>公演をコピーして照合する</a></li>
+<li><a href="https://youtu.be/S3Yl97aQGw8?t=103" data-play="103"><time datetime="PT103S">01:43</time>MCを変えてシートに保存</a></li>
+<li><a href="https://youtu.be/S3Yl97aQGw8?t=155" data-play="155"><time datetime="PT155S">02:35</time>再読み込みして確かめる</a></li>
+<li><a href="https://youtu.be/S3Yl97aQGw8?t=199" data-play="199"><time datetime="PT199S">03:19</time>別のブラウザで同じシートを開く</a></li>
+<li><a href="https://youtu.be/S3Yl97aQGw8?t=238" data-play="238"><time datetime="PT238S">03:58</time>初めてなら曲だけ先に保存</a></li>
+<li><a href="https://youtu.be/S3Yl97aQGw8?t=283" data-play="283"><time datetime="PT283S">04:43</time>保存のチェックポイント</a></li>
+</ol>
+</details>
+</article>
+<article class="lesson" id="lesson-3" data-youtube="ITQH5Ftpuzo" data-name="第3回　Museに曲順を相談する" aria-labelledby="lesson-label-3">
+<a class="lesson-art" href="https://youtu.be/ITQH5Ftpuzo" data-play="0" aria-label="第3回　Museに曲順を相談するを再生（YouTube、5分）" tabindex="-1"><img src="backstage-03-muse-v91.jpg" width="1920" height="1080" loading="lazy" decoding="async" alt=""></a>
+<h3 id="lesson-label-3"><small>第3回　<time datetime="PT5M">5分</time></small>Museに曲順を相談する</h3>
+<p>持ち時間が15分から13分に。Museの2案を比べて、選んだ曲順を一度に登録します。</p>
+<div class="lesson-actions">
+<a class="lesson-play" href="https://youtu.be/ITQH5Ftpuzo" data-play="0" aria-label="第3回　Museに曲順を相談するを再生（YouTube、5分）"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M6 3.8c0-1 1.1-1.6 2-1l13 8.1a1.3 1.3 0 0 1 0 2.2L8 21.2c-.9.6-2 0-2-1z"/></svg>再生</a>
+<a class="lesson-save" href="backstage-03-muse-v91.mp4" download="backstage-03-muse-v91.mp4" aria-label="第3回　Museに曲順を相談するをダウンロード（MP4、17.2 MB）"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>MP4を保存 <small>17.2 MB</small></a>
+</div>
+<details><summary>目次から再生（7章）</summary>
+<ol aria-label="第3回の目次">
+<li><a href="https://youtu.be/ITQH5Ftpuzo" data-play="0"><time datetime="PT0S">00:00</time>持ち時間が2分短くなったら</a></li>
+<li><a href="https://youtu.be/ITQH5Ftpuzo?t=19" data-play="19"><time datetime="PT19S">00:19</time>相談に使う情報を選ぶ</a></li>
+<li><a href="https://youtu.be/ITQH5Ftpuzo?t=57" data-play="57"><time datetime="PT57S">00:57</time>依頼1　15分で2案を比べる</a></li>
+<li><a href="https://youtu.be/ITQH5Ftpuzo?t=114" data-play="114"><time datetime="PT114S">01:54</time>依頼2　13分に短縮して再計算</a></li>
+<li><a href="https://youtu.be/ITQH5Ftpuzo?t=158" data-play="158"><time datetime="PT158S">02:38</time>依頼3　貼り付け用の9行を作る</a></li>
+<li><a href="https://youtu.be/ITQH5Ftpuzo?t=202" data-play="202"><time datetime="PT202S">03:22</time>舞台裏セトリに取り込む</a></li>
+<li><a href="https://youtu.be/ITQH5Ftpuzo?t=258" data-play="258"><time datetime="PT258S">04:18</time>登録結果を照合する</a></li>
+</ol>
+</details>
+</article>
+</div>
+<p class="lesson-info">このページでYouTubeの動画を再生できます。「MP4を保存」でダウンロードすれば、オフラインでも視聴できます。<br>第1回と第3回はv91のデモを使用しています。第2回はv90の画面でGoogleとの接続を模擬しています。</p>
 </section>
 <section class="section" id="guide"><div class="tag">HOW TO USE</div><h2>曲順を決めて、ステージへ。</h2>
 <ol class="cols">
@@ -283,6 +414,81 @@ el('fresh').onclick=()=>{preferFresh=true;render()};
 el('fit').onclick=()=>{preferFresh=false;render()};
 document.querySelectorAll('[data-buffer]').forEach(btn=>btn.onclick=()=>{buffer=Number(btn.dataset.buffer);render()});
 render();
+</script>
+<dialog id="lesson-player" aria-labelledby="lesson-title">
+<div class="player-top">
+<h2 id="lesson-title">舞台裏セトリの使い方</h2>
+<button type="button" class="player-close" autofocus>閉じる <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 4L16 16M16 4L4 16"/></svg></button>
+</div>
+<div id="lesson-screen"></div>
+<div class="player-links">
+<a class="player-direct" target="_blank" rel="noopener noreferrer">YouTubeで開く ↗</a>
+<button type="button" class="player-switch">MP4で再生</button>
+<a class="player-save" download>MP4を保存 ↓</a>
+</div>
+</dialog>
+<script>
+(() => {
+  const section = document.getElementById('videos');
+  const dialog = document.getElementById('lesson-player');
+  if (typeof dialog.showModal !== 'function') return;
+  const title = dialog.querySelector('#lesson-title');
+  const screen = dialog.querySelector('#lesson-screen');
+  const direct = dialog.querySelector('.player-direct');
+  const save = dialog.querySelector('.player-save');
+  const fallback = dialog.querySelector('.player-switch');
+  const close = dialog.querySelector('.player-close');
+  let lesson, second, previous;
+  const playLocal = () => {
+    const video = document.createElement('video');
+    video.controls = true;
+    video.playsInline = true;
+    video.setAttribute('aria-label', title.textContent);
+    video.src = save.href + (second ? '#t=' + second : '');
+    screen.replaceChildren(video);
+    fallback.hidden = true;
+    video.focus({preventScroll: true});
+    video.play().catch(() => { /* Native controls remain available. */ });
+  };
+  section.addEventListener('click', e => {
+    const link = e.target.closest('a[data-play]');
+    if (!link || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const card = link.closest('.lesson');
+    if (!card || !/^[\w-]{11}$/.test(card.dataset.youtube)) return;
+    e.preventDefault();
+    previous = link;
+    lesson = card.dataset.youtube;
+    second = Number(link.dataset.play);
+    title.textContent = card.dataset.name;
+    direct.href = link.href;
+    save.href = card.querySelector('.lesson-save').href;
+    save.download = card.querySelector('.lesson-save').download;
+    fallback.hidden = false;
+    const frame = document.createElement('iframe');
+    frame.title = title.textContent + '（YouTube）';
+    frame.referrerPolicy = 'strict-origin-when-cross-origin';
+    frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen; web-share';
+    frame.allowFullscreen = true;
+    frame.src = 'https://www.youtube-nocookie.com/embed/' + lesson
+      + '?playsinline=1&rel=0&autoplay=1' + (second ? '&start=' + second : '');
+    screen.replaceChildren(frame);
+    dialog.showModal();
+    dialog.scrollTop = 0;
+  });
+  fallback.addEventListener('click', playLocal);
+  close.addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', e => {
+    if (e.target !== dialog) return;
+    const r = dialog.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dialog.close();
+  });
+  dialog.addEventListener('close', () => {
+    const video = screen.querySelector('video');
+    if (video) video.pause();
+    screen.replaceChildren();
+    previous?.focus({preventScroll:true});
+  });
+})();
 </script>
 </body>
 </html>
