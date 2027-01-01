@@ -202,6 +202,129 @@ html:has(#lesson-player[open]){overflow:hidden}
 @media(min-width:791px){.lesson-list{row-gap:0}.lesson{display:grid;align-items:start;grid-template-rows:subgrid;grid-row:span 5}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 #lesson-player .player-links:has(.player-switch[hidden]) a:last-child{display:inline-flex}
+
+/* 第3回 改訂版 | MuseのVMで使う4通 */
+#lesson-3 .lesson-prompts{grid-column:1/-1;background:var(--mint);min-height:45px;color:var(--ink)}
+#lesson-3 .lesson-prompts:hover{box-shadow:inset 0 0 0 1px var(--ink)}
+#muse-prompts{--vm-green:#126046;--vm-rose:#a43418;scroll-margin-top:0}
+#muse-prompts h2{margin-bottom:12px}
+.vm-intro{line-height:1.8;color:#484b58;max-width:54em}
+.vm-grid{display:grid;grid-template-columns:minmax(0,37fr) minmax(0,63fr);gap:clamp(25px,4.6vw,62px);margin-top:30px;align-items:start}
+.vm-grid>*{min-width:0}
+.vm-grid [hidden]{display:none!important}
+.vm-grid strong{font-weight:720}
+.vm-picker{display:flex;gap:5px;padding:5px;background:#e4e5df;border-radius:12px}
+.vm-picker button{border:0;flex:1;background:transparent;padding:10px 4px;border-radius:8px;font-weight:750;font-size:15px;line-height:1.45;letter-spacing:0}
+.vm-picker button span{display:block;font:650 14px/1.5 var(--mono);margin-top:1px}
+.vm-picker button[aria-pressed="true"]{color:#fff;background:var(--ink)}
+.vm-picker button[aria-pressed="true"] span{color:var(--mint)}
+.vm-picker button:not([aria-pressed="true"]):hover{background:#f9faf6}
+.vm-desc{padding:13px 2px 16px;font-size:15px;line-height:1.7}
+.vm-replace{border-top:1px solid var(--edge);padding:15px 2px 4px}
+.vm-replace p{font-size:14px;line-height:1.8;color:var(--dim)}
+.vm-replace strong{color:var(--ink)}
+.vm-extra{border:0;margin-top:6px;font-size:14px}
+.vm-extra summary{padding:10px 0;min-height:44px;gap:8px}
+.vm-extra summary:after{font-size:19px}
+.vm-extra p{line-height:1.74;padding:0 0 10px;font-size:14px;overflow-wrap:anywhere}
+.vm-extra+.vm-extra{border-top:1px solid var(--edge);margin-top:0}
+.vm-extra:last-child{border-bottom:0}
+.vm-editor label{display:grid;gap:3px;font-size:13px;font-weight:650;margin:0 0 10px}
+.vm-editor input{display:block;min-width:0;width:100%;font-family:inherit;font-size:16px;font-weight:400;line-height:1.4;letter-spacing:.01em;color:var(--ink);padding:10px 12px;border:1px solid #9d9f9f;border-radius:7px;background:white;min-height:44px}
+.vm-editor input:invalid{border-color:#b53719}
+.vm-editor input::placeholder{color:#767980}
+.vm-editor .vm-reset{font-weight:600;font-size:14px;background:transparent;min-height:44px;border:0;padding:0;text-decoration:underline;text-underline-offset:4px}
+.vm-links{padding-top:14px;display:flex;gap:4px 20px;flex-wrap:wrap;font-size:14px;font-weight:650}
+.vm-links a{display:inline-flex;align-items:center;min-height:44px;gap:6px}
+.vm-list{counter-reset:vm;display:grid;gap:12px}
+.vm-card{position:relative;background:white;border:1px solid #cfcfc9;border-radius:13px;min-width:0;scroll-margin-top:12px}
+.vm-card details{border:0}
+.vm-card summary{padding:17px 147px 17px 20px;justify-content:flex-start;gap:16px;min-height:91px;line-height:1.55;color:var(--ink)}
+.vm-card summary:after{display:none}
+.vm-no{font:700 24px/1.2 var(--mono);letter-spacing:-.07em;color:#747680;align-self:center}
+.vm-heading{display:grid;gap:3px}
+.vm-heading b{font-size:clamp(16px,1.38vw,20px);font-weight:750;letter-spacing:-.015em}
+.vm-heading small{display:flex;align-items:center;flex-wrap:wrap;font-size:13px;font-weight:600;line-height:1.5;gap:3px 9px;color:#555966}
+.vm-heading small span{font-size:12px;letter-spacing:0;font-weight:550;color:var(--dim);display:inline-flex;align-items:center;gap:6px}
+.vm-heading small span:after{content:"";width:5px;height:5px;border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:translateY(-1px) rotate(45deg)}
+.vm-card summary:hover small span{text-decoration:underline}
+.vm-card details[open] small span:after{transform:translateY(2px) rotate(225deg)}
+.vm-card details[open] summary{border-bottom:1px solid #deded7}
+.vm-card:focus-within{border-color:#71747c}
+.vm-card.vm-approval{background:#fff8f1;border-color:#ddaf9a}
+.vm-approval .vm-no,.vm-approval small,.vm-approval strong{color:var(--vm-rose)}
+.vm-copy{position:absolute;right:18px;top:23px;display:inline-flex;align-items:center;justify-content:center;gap:7px;height:45px;min-width:108px;padding:0 12px;font-weight:700;line-height:1.3;font-size:14px;background:var(--ink);color:#fff;border:1px solid var(--ink);border-radius:8px;letter-spacing:.01em}
+.vm-copy:hover{background:#373b51}
+.vm-copy[data-ok]{font-size:13px;background:var(--mint);color:var(--ink);border-color:#94e6ae}
+.vm-copy[data-ok] svg{display:none}
+.vm-body{padding:17px 22px 20px}
+.vm-body .vm-from{display:none;color:var(--dim);padding:0 0 12px;font-size:13px;font-weight:650}
+.vm-card:target .vm-from{display:block}
+.vm-body .vm-text{font:400 15px/1.8 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",Meiryo,sans-serif;letter-spacing:.015em;margin:0;color:var(--ink);overflow-wrap:anywhere;white-space:pre-wrap;user-select:text;-webkit-user-select:text;font-feature-settings:normal}
+.vm-body .vm-check{background:#e6f5ea;color:#144a37;margin:16px 0 0;padding:12px 15px;font-size:14px;line-height:1.72;letter-spacing:.015em;border-radius:7px}
+.vm-check b{display:block;margin-bottom:3px}
+.vm-body .vm-manual{color:var(--vm-rose);padding:0 0 12px;font-weight:700;font-size:14px}
+.vm-case-title{margin:0 0 4px;font-size:18px}
+.vm-end{font-size:14px;color:var(--dim);line-height:1.8;margin:15px 0 0}
+.vm-end b{color:var(--ink)}
+.vm-live{position:absolute;height:1px;width:1px;overflow:hidden;clip-path:inset(50%)}
+.vm-area .vm-done{color:#90401e;padding-top:10px;font-size:14px}
+.vm-extra .vm-quote{font-size:14px;padding:12px 14px;border-left:3px solid #657e68;margin:0 0 10px;background:#e8eee8;color:var(--ink)}
+.vm-area code{font-size:1em}
+@media(max-width:980px){
+ .vm-card summary{padding:15px 125px 15px 14px;gap:11px}
+ .vm-copy{min-width:94px;padding:0 9px;right:13px}
+ .vm-no{font-size:20px}
+}
+@media(max-width:790px){
+ #muse-prompts{padding-top:26px}
+ .vm-grid{grid-template-columns:minmax(0,1fr);gap:9px;margin-top:13px}
+ .vm-grid .vm-area{display:contents}
+ .vm-tools{order:2}
+ .vm-tools .vm-extra{border-top:1px solid var(--edge)}
+ .vm-grid .vm-area>*{min-width:0}
+ .vm-desc{padding:8px 1px}
+ .vm-replace{padding:8px 0 0}
+ .vm-replace p{line-height:1.62}
+ .vm-links{padding-top:6px;gap:0 17px}
+ .vm-list{gap:8px}
+ .vm-grid .vm-area,.vm-intro{font-size:15px}
+ .vm-intro br{display:none}
+ .vm-body{padding:13px 15px 16px}
+ .vm-picker button{padding:6px 2px}
+
+ .vm-copy{min-width:88px;padding:0 8px;gap:4px;right:11px;top:13px;min-height:44px}
+ .vm-copy svg{width:16px}
+ .vm-card summary{min-height:71px;padding:10px 109px 10px 13px;gap:9px}
+ .vm-heading b{line-height:1.42}
+ .vm-no{font-size:18px;align-self:center}
+ .vm-heading small{gap:3px 7px;font-size:12px}
+ .vm-heading small span{font-size:12px}
+ .vm-heading{gap:4px}
+ .vm-links a{min-height:44px}
+}
+@media(max-width:410px){
+ .vm-card summary{padding-right:96px;gap:8px;padding-left:11px}
+ .vm-heading small{gap:3px 6px}
+ .vm-copy{right:10px;min-width:76px;padding:0 7px}
+ .vm-copy[data-ok]{max-width:78px;font-size:12px}
+ .vm-copy svg{display:none}
+ .vm-no{font-size:16px}
+}
+@media(max-width:350px){
+ .vm-card summary{padding-right:83px}
+ .vm-copy{right:8px;min-width:64px;font-size:13px;padding:0 5px}
+ .vm-copy[data-ok]{max-width:66px}
+ .vm-heading b{font-size:15px}
+ .vm-card summary{gap:6px}
+}
+@media print{
+ #muse-prompts .vm-grid{display:block}
+ .vm-grid .vm-list[hidden]{display:block!important}
+ .vm-grid .vm-copy,.vm-grid .vm-picker,.vm-grid .vm-editor{display:none!important}
+ .vm-card{break-inside:avoid;margin-bottom:10px}
+}
+
 </style>
 </head>
 <body id="top">
@@ -222,7 +345,8 @@ html:has(#lesson-player[open]){overflow:hidden}
 <a class="guide-link" href="manual/">画像で見る使い方　↗</a>
 <a class="guide-link" href="backstage-setlist-v91.pdf" download>v91 操作ガイド PDF ↓</a>
 </div><div class="guide-links">
-<a class="guide-link" href="backstage-setlist-muse-guide.pdf" download="backstage-setlist-muse-guide.pdf" aria-label="Muse活用ガイドをダウンロード（PDF、全8ページ、約1.1MB）"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Muse活用ガイド（PDF・全8ページ）</a>
+<a class="guide-link" href="#muse-prompts">第3回の指示文をコピー ↓</a>
+<a class="guide-link" href="backstage-setlist-muse-guide.pdf?v=6f03e7dfe1" download="backstage-setlist-muse-guide.pdf" aria-label="Muse活用ガイドをダウンロード（PDF、全18ページ、約1.4MB）"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Muse活用ガイド（PDF・全18ページ）</a>
 </div></div>
 <div class="board" aria-label="残り8分の選曲を試す">
 <div class="line"><span class="tag">選曲デモ</span><span class="time">余った時間　08:00</span></div>
@@ -321,6 +445,7 @@ html:has(#lesson-player[open]){overflow:hidden}
 <div class="lesson-actions">
 <a class="lesson-play" href="https://youtu.be/cPlgRsBWx8w" data-play="0" aria-label="第3回 改訂版「MuseのVMでセトリを調整する」を再生（YouTube、6分）"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M6 3.8c0-1 1.1-1.6 2-1l13 8.1a1.3 1.3 0 0 1 0 2.2L8 21.2c-.9.6-2 0-2-1z"/></svg>再生</a>
 <a class="lesson-save" href="backstage-03-muse-v91.mp4?v=71f740d052" download="backstage-03-muse-vm-v91.mp4" aria-label="第3回 改訂版「MuseのVMでセトリを調整する」をダウンロード（MP4、22.3 MB）"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>MP4を保存 <small>22.3 MB</small></a>
+<a href="#muse-prompts" class="lesson-prompts">第3回の指示文をコピーする <span aria-hidden="true">↓</span></a>
 </div>
 <details><summary>目次から再生（7章）</summary>
 <ol aria-label="第3回の目次">
@@ -337,6 +462,183 @@ html:has(#lesson-player[open]){overflow:hidden}
 </div>
 <p class="lesson-info">このページでYouTubeの動画を再生できます。「MP4を保存」でダウンロードすれば、オフラインでも視聴できます。<br>第1回と第3回はv91、第2回はv90の画面を使用しています。第2回と第3回のGoogle連携、第3回のMuseへの依頼と回答は教材用に再現しています。</p>
 </section>
+<section class="section" id="muse-prompts" aria-labelledby="vm-title">
+<div class="tag">第3回 改訂版　/　MUSE</div>
+<h2 id="vm-title">Museに送る4つの指示文</h2>
+<p class="vm-intro">Museの仮想パソコン（VM）で、Googleスプレッドシートの公演を調整します。<br>例を選び、<strong>同じ会話に1通ずつ</strong>貼って返事を確認します。</p>
+<div class="vm-grid">
+<div class="vm-area">
+<div class="vm-setup">
+<div class="vm-picker" role="group" aria-label="公演の条件を選ぶ" data-enhance hidden>
+<button type="button" aria-pressed="true" data-case="test" aria-controls="muse-list-test">動作確認の例<span>15分 → 14分</span></button>
+<button type="button" aria-pressed="false" data-case="video" aria-controls="muse-list-video">動画の例<span>15分 → 13分</span></button>
+</div>
+<div aria-live="polite" data-enhance hidden><p class="vm-desc" data-for="test">全5行・SEあり。3行目のMCを1分から30秒に。</p><p class="vm-desc" data-for="video">全4行・SEなし。2行目のMCを1分30秒から1分に。</p></div>
+<div class="vm-replace"><p><strong>シート名・ID・公演情報は架空です。</strong>ご自身のテスト用シートに合わせ、行数や時間も変えてください。</p></div>
+<details class="vm-extra vm-editor" hidden data-enhance>
+<summary>シート名・公演情報をまとめて置き換える</summary>
+<p>入力した項目だけが4通の本文に反映されます。このページでは入力内容を保存・送信しません。時間や行数は、Museに貼り付けた後に調整してください。</p>
+<p>ファイルIDは、シートのURLで /d/ と次の / の間にある文字列です。末尾の8文字を使います。</p>
+<label>ファイル名<input type="text" placeholder="青空楽団_テスト用_セットリスト" autocomplete="off" autocapitalize="none" spellcheck="false" ></label>
+<label>ファイルIDの末尾8文字<input type="text" placeholder="20270410" autocomplete="off" autocapitalize="none" spellcheck="false" pattern="[A-Za-z0-9_\-]{8}" title="ファイルIDの末尾8文字を、半角英数字・ハイフン・アンダースコアで入力してください。"></label>
+<label>アーティスト<input type="text" placeholder="青空楽団" autocomplete="off" autocapitalize="none" spellcheck="false" ></label>
+<label>公演日<input type="text" placeholder="2027年4月10日" autocomplete="off" autocapitalize="none" spellcheck="false" ></label>
+<label>公演名<input type="text" placeholder="星空ライブ" autocomplete="off" autocapitalize="none" spellcheck="false" ></label>
+<label>会場<input type="text" placeholder="青空ホール" autocomplete="off" autocapitalize="none" spellcheck="false" ></label>
+<button class="vm-reset" type="button">例の内容に戻す</button>
+</details>
+<p class="vm-changed vm-done" hidden>入力した情報を反映中です。空欄には例の値が入ります。</p>
+</div>
+<div class="vm-tools">
+<details class="vm-extra"><summary>準備とGoogleへの再接続</summary>
+<p>事前に自分の端末で「シートと照合」を済ませ、同じ公演を同時に編集しないようにします。Museで扱ってよいデータだけを使ってください。</p>
+<p>ログイン、権限の確認、ファイル選択は自分で行います。パスワードや認証コードは会話に書きません。本人の操作が終わったら、同じ会話に次の一文を送ります。</p>
+<p class="vm-quote">本人の操作が終わりました。指定したシートと公演の確認から再開し、依頼した範囲で止まってください。</p></details>
+<details class="vm-extra"><summary>最後にスマホで受け取るには</summary>
+<p>手元の保存先が同じで、未同期の下書きがないことを確認します。古い画面で保存せず、「シートから再読み込み」→「シートと照合」の順で確認してください。</p>
+<p>保存保留が出たら「前回との差・選択復元」で変更内容を確認します。予定外の差分や削除があれば承認しません。</p></details>
+<div class="vm-links"><a href="backstage-setlist-muse-guide.pdf?v=6f03e7dfe1" download="backstage-setlist-muse-guide.pdf">Muse活用ガイド PDF ↓</a><a href="backstage-setlist-muse-vm.txt?v=7852471110" download="backstage-setlist-muse-vm.txt">4通のテキスト ↓</a></div>
+</div>
+</div>
+<div class="vm-steps">
+<div class="vm-list" id="muse-list-test" data-list="test" aria-label="動作確認の例の4つの指示文" role="group">
+<h3 class="vm-case-title">動作確認の例　15分 → 14分・5行</h3>
+<article id="muse-test-1" class="vm-card">
+<details>
+<summary><span class="vm-no">01</span><span class="vm-heading"><b>公演を確認する</b><small>読み取りのみ<span>本文</span></small></span></summary>
+<div class="vm-body">
+<p class="vm-from">動作確認の例　15分 → 14分　<a href="#muse-prompts">条件を確認 ↑</a></p>
+<p class="vm-manual" hidden>自動コピーができませんでした。下の本文を選択してコピーしてください。</p>
+<pre class="vm-text">Muse内のVMのブラウザで https://cubelic-fan.com/backstage/ を開き、舞台裏セトリを操作してください。今回は確認だけです。
+
+対象は「青空楽団_テスト用_セットリスト」（テスト用、ファイルID末尾 20270410）。青空楽団の2027年4月10日「星空ライブ」、会場は青空ホールです。
+
+初期画面では「作成済みのシートを開く」を使ってください。接続済みなら同じ保存先か確認してください。ログイン、権限の確認、ファイル選択、用途の設定は私が行うので、必要なところで止めて操作を渡してください。未同期の下書き、保存保留、対象違い、不明点があれば進めず、理由を教えてください。
+
+指定のシートから最新の内容を読み、「シートと照合」を実行してください。保存先、公演日、公演名、会場、持ち時間、曲順、各行の時間、合計、余裕、照合結果を報告して止まってください。新規作成、編集、Google保存、共有はしないでください。</pre>
+<p class="vm-check"><b>返事で確認すること</b>持ち時間15:00、全5行。3行目のMCは01:00。合計13:05、余裕01:55。不一致0件を確認したら次へ進みます。</p></div>
+</details>
+<button hidden type="button" data-step="1" class="vm-copy" aria-label="1通目をコピー　同じ公演を開く"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/></svg><span>コピー</span></button>
+</article>
+<article id="muse-test-2" class="vm-card">
+<details>
+<summary><span class="vm-no">02</span><span class="vm-heading"><b>2案を比べる</b><small>提案のみ<span>本文</span></small></span></summary>
+<div class="vm-body">
+<p class="vm-from">動作確認の例　15分 → 14分　<a href="#muse-prompts">条件を確認 ↑</a></p>
+<p class="vm-manual" hidden>自動コピーができませんでした。下の本文を選択してコピーしてください。</p>
+<pre class="vm-text">いま照合した「星空ライブ」の持ち時間が15分から14分に短縮されます。3曲すべてと曲順、各曲の長さ、MCの位置は変えません。進行表の外に、最後の挨拶用に1分以上残したいです。
+
+A案は3行目のMCを1分のまま、B案は30秒に短くします。SEと曲とMCの合計、14分枠の余裕、挨拶1分を引いた後の不足または余りを、分と秒で比較してください。おすすめと理由も教えてください。
+
+前提が違う場合は止めてください。今回は提案だけです。アプリの編集もGoogle保存もしないでください。</pre>
+<p class="vm-check"><b>返事で確認すること</b>A案は合計13:05、余裕00:55で、挨拶には5秒不足。B案は合計12:35、余裕01:25。挨拶の後に25秒余ります。</p></div>
+</details>
+<button hidden type="button" data-step="2" class="vm-copy" aria-label="2通目をコピー　2つの案を比べる"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/></svg><span>コピー</span></button>
+</article>
+<article id="muse-test-3" class="vm-card">
+<details>
+<summary><span class="vm-no">03</span><span class="vm-heading"><b>B案を下書きにする</b><small>Google保存前に停止<span>本文</span></small></span></summary>
+<div class="vm-body">
+<p class="vm-from">動作確認の例　15分 → 14分　<a href="#muse-prompts">条件を確認 ↑</a></p>
+<p class="vm-manual" hidden>自動コピーができませんでした。下の本文を選択してコピーしてください。</p>
+<pre class="vm-text">B案にします。VMの舞台裏セトリで、確認したテスト用シートの既存公演「星空ライブ」だけを下書きで編集してください。持ち時間を15:00から14:00に、3行目のMCを01:00から00:30に変更します。
+
+元の内容や保存先が違う、他の下書きがある、競合や警告がある場合は中止してください。曲順、曲の長さ、音源番号、スタッフ指示、曲マスター、他公演は変更しません。新規作成、複製、追加、削除、共有、Googleシートの直接編集は禁止です。
+
+送信前の確認画面で止まり、対象ファイル名とID末尾、対象公演、変更前後の値、更新件数、追加・削除、合計と余裕を報告してください。確認画面が出ると判断できない場合は保存操作に入らず、下書きの内容だけを報告してください。私が承認するまでGoogleに送信しないでください。</pre>
+<p class="vm-check"><b>返事で確認すること</b>持ち時間は14:00、3行目のMCは00:30。公演1件・明細1行の更新だけ。追加・削除は0件で、曲順、音源番号、スタッフ指示、曲マスターはそのままです。</p></div>
+</details>
+<button hidden type="button" data-step="3" class="vm-copy" aria-label="3通目をコピー　B案を下書きにする"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/></svg><span>コピー</span></button>
+</article>
+<article id="muse-test-4" class="vm-card vm-approval">
+<details>
+<summary><span class="vm-no">04</span><span class="vm-heading"><b>1回だけ保存・照合</b><small>送ると保存を承認<span>本文</span></small></span></summary>
+<div class="vm-body">
+<p class="vm-from">動作確認の例　15分 → 14分　<a href="#muse-prompts">条件を確認 ↑</a></p>
+<p class="vm-manual" hidden>自動コピーができませんでした。下の本文を選択してコピーしてください。</p>
+<pre class="vm-text">いま確認した差分だけを承認します。「青空楽団_テスト用_セットリスト」（ID末尾 20270410、テスト用）の2027年4月10日「星空ライブ」、青空ホールの既存公演だけが対象です。
+
+持ち時間14:00、3行目のMC 00:30、全5行、合計12:35、余裕01:25。公演1件と明細1行の更新だけで、追加・削除がなく、曲マスター、曲順、音源番号、スタッフ指示が変わっていない場合に限り、舞台裏セトリから同じシートに1回だけ保存してください。
+
+別の変更、競合、警告、保存済みの疑い、結果不明の場合は送信・再送せずに止めてください。差分の本人承認、復元、共有、配布はしないでください。
+
+保存完了を確認したら「シートから再読み込み」→「シートと照合」の順で確認してください。保存回数と結果、再取得の成否、曲マスター・公演・公演明細の一致数と不一致数、対象の曲順とMC、合計、余裕を分けて報告してください。未確認項目は未確認と書いてください。</pre>
+<p class="vm-check"><b>返事で確認すること</b>保存1回。再取得後は3表とも不一致0件。全5行、合計12:35、余裕01:25を自分の端末でも確認します。</p></div>
+</details>
+<button hidden type="button" data-step="4" class="vm-copy" aria-label="4通目をコピー　1回だけ保存して照合する"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/></svg><span>コピー</span></button>
+</article>
+</div><div class="vm-list" id="muse-list-video" data-list="video" aria-label="動画の例の4つの指示文" role="group">
+<h3 class="vm-case-title">動画の例　15分 → 13分・4行</h3>
+<article id="muse-video-1" class="vm-card">
+<details>
+<summary><span class="vm-no">01</span><span class="vm-heading"><b>公演を確認する</b><small>読み取りのみ<span>本文</span></small></span></summary>
+<div class="vm-body">
+<p class="vm-from">動画の例　15分 → 13分　<a href="#muse-prompts">条件を確認 ↑</a></p>
+<p class="vm-manual" hidden>自動コピーができませんでした。下の本文を選択してコピーしてください。</p>
+<pre class="vm-text">Muse内のVMのブラウザで https://cubelic-fan.com/backstage/ を開き、舞台裏セトリを操作してください。今回は確認だけです。
+
+対象は「青空楽団_テスト用_セットリスト」（テスト用、ファイルID末尾 20270410）。青空楽団の2027年4月10日「星空ライブ」、会場は青空ホールです。
+
+初期画面では「作成済みのシートを開く」を使ってください。接続済みなら同じ保存先か確認してください。ログイン、権限の確認、ファイル選択、用途の設定は私が行うので、必要なところで止めて操作を渡してください。未同期の下書き、保存保留、対象違い、不明点があれば進めず、理由を教えてください。
+
+指定のシートから最新の内容を読み、「シートと照合」を実行してください。保存先、公演日、公演名、会場、持ち時間、曲順、各行の時間、合計、余裕、照合結果を報告して止まってください。新規作成、編集、Google保存、共有はしないでください。</pre>
+<p class="vm-check"><b>返事で確認すること</b>持ち時間15:00、全4行。2行目のMCは01:30。合計12:20、余裕02:40。不一致0件を確認したら次へ進みます。</p></div>
+</details>
+<button hidden type="button" data-step="1" class="vm-copy" aria-label="1通目をコピー　同じ公演を開く"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/></svg><span>コピー</span></button>
+</article>
+<article id="muse-video-2" class="vm-card">
+<details>
+<summary><span class="vm-no">02</span><span class="vm-heading"><b>2案を比べる</b><small>提案のみ<span>本文</span></small></span></summary>
+<div class="vm-body">
+<p class="vm-from">動画の例　15分 → 13分　<a href="#muse-prompts">条件を確認 ↑</a></p>
+<p class="vm-manual" hidden>自動コピーができませんでした。下の本文を選択してコピーしてください。</p>
+<pre class="vm-text">いま照合した「星空ライブ」の持ち時間が15分から13分に短縮されます。3曲すべてと曲順、各曲の長さ、MCの位置は変えません。進行表の外に、最後の挨拶用に1分以上残したいです。
+
+A案は2行目のMCを1分30秒のまま、B案は1分に短くします。曲とMCの合計、13分枠の余裕、挨拶1分を引いた後の不足または余りを、分と秒で比較してください。おすすめと理由も教えてください。
+
+前提が違う場合は止めてください。今回は提案だけです。アプリの編集もGoogle保存もしないでください。</pre>
+<p class="vm-check"><b>返事で確認すること</b>A案は合計12:20、余裕00:40で、挨拶には20秒不足。B案は合計11:50、余裕01:10。挨拶の後に10秒余ります。</p></div>
+</details>
+<button hidden type="button" data-step="2" class="vm-copy" aria-label="2通目をコピー　2つの案を比べる"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/></svg><span>コピー</span></button>
+</article>
+<article id="muse-video-3" class="vm-card">
+<details>
+<summary><span class="vm-no">03</span><span class="vm-heading"><b>B案を下書きにする</b><small>Google保存前に停止<span>本文</span></small></span></summary>
+<div class="vm-body">
+<p class="vm-from">動画の例　15分 → 13分　<a href="#muse-prompts">条件を確認 ↑</a></p>
+<p class="vm-manual" hidden>自動コピーができませんでした。下の本文を選択してコピーしてください。</p>
+<pre class="vm-text">B案にします。VMの舞台裏セトリで、確認したテスト用シートの既存公演「星空ライブ」だけを下書きで編集してください。持ち時間を15:00から13:00に、2行目のMCを01:30から01:00に変更します。
+
+元の内容や保存先が違う、他の下書きがある、競合や警告がある場合は中止してください。曲順、曲の長さ、音源番号、スタッフ指示、曲マスター、他公演は変更しません。新規作成、複製、追加、削除、共有、Googleシートの直接編集は禁止です。
+
+送信前の確認画面で止まり、対象ファイル名とID末尾、対象公演、変更前後の値、更新件数、追加・削除、合計と余裕を報告してください。確認画面が出ると判断できない場合は保存操作に入らず、下書きの内容だけを報告してください。私が承認するまでGoogleに送信しないでください。</pre>
+<p class="vm-check"><b>返事で確認すること</b>持ち時間は13:00、2行目のMCは01:00。公演1件・明細1行の更新だけ。追加・削除は0件で、曲順、音源番号、スタッフ指示、曲マスターはそのままです。</p></div>
+</details>
+<button hidden type="button" data-step="3" class="vm-copy" aria-label="3通目をコピー　B案を下書きにする"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/></svg><span>コピー</span></button>
+</article>
+<article id="muse-video-4" class="vm-card vm-approval">
+<details>
+<summary><span class="vm-no">04</span><span class="vm-heading"><b>1回だけ保存・照合</b><small>送ると保存を承認<span>本文</span></small></span></summary>
+<div class="vm-body">
+<p class="vm-from">動画の例　15分 → 13分　<a href="#muse-prompts">条件を確認 ↑</a></p>
+<p class="vm-manual" hidden>自動コピーができませんでした。下の本文を選択してコピーしてください。</p>
+<pre class="vm-text">いま確認した差分だけを承認します。「青空楽団_テスト用_セットリスト」（ID末尾 20270410、テスト用）の2027年4月10日「星空ライブ」、青空ホールの既存公演だけが対象です。
+
+持ち時間13:00、2行目のMC 01:00、全4行、合計11:50、余裕01:10。公演1件と明細1行の更新だけで、追加・削除がなく、曲マスター、曲順、音源番号、スタッフ指示が変わっていない場合に限り、舞台裏セトリから同じシートに1回だけ保存してください。
+
+別の変更、競合、警告、保存済みの疑い、結果不明の場合は送信・再送せずに止めてください。差分の本人承認、復元、共有、配布はしないでください。
+
+保存完了を確認したら「シートから再読み込み」→「シートと照合」の順で確認してください。保存回数と結果、再取得の成否、曲マスター・公演・公演明細の一致数と不一致数、対象の曲順とMC、合計、余裕を分けて報告してください。未確認項目は未確認と書いてください。</pre>
+<p class="vm-check"><b>返事で確認すること</b>保存1回。再取得後は3表とも不一致0件。全4行、合計11:50、余裕01:10を自分の端末でも確認します。</p></div>
+</details>
+<button hidden type="button" data-step="4" class="vm-copy" aria-label="4通目をコピー　1回だけ保存して照合する"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/></svg><span>コピー</span></button>
+</article>
+</div>
+<p class="vm-end"><b>4通目を送ると、Googleへの保存を承認します。</b>変更は公演1件と明細1行だけか確認してください。保存済みか不明な場合は再送しません。</p>
+<div class="vm-live" role="status" aria-live="polite" aria-atomic="true"></div>
+</div>
+</div>
+</section>
 <section class="section" id="guide"><div class="tag">HOW TO USE</div><h2>曲順を決めて、ステージへ。</h2>
 <ol class="cols">
 <li><span class="num">01 <em>準備</em></span><h3>持ち時間に合わせる</h3><p>公演の持ち時間を入力し、曲とMCを追加します。進行表の「余裕」は予定どおりに進んだ場合に余る時間です。超過したら、MCの長さや曲数を調整しましょう。</p></li>
@@ -349,10 +651,10 @@ html:has(#lesson-player[open]){overflow:hidden}
 <a class="btn" aria-label="はじめてガイドのPDFをダウンロード" href="backstage-setlist-getting-started.pdf" download="backstage-setlist-getting-started.pdf"><svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>PDFをダウンロード</a>
 </div>
 <div class="guide-pdf" id="muse-guide">
-<div><h3>Muse活用ガイドと7つの指示文</h3>
-<p class="note">選曲から終演後の投稿まで。曲番の書き方、持ち時間を短縮したときの余裕、保存前の重複確認も例で紹介します。<br>PDF・A5判・全8ページ・約1.1MB</p>
-<a class="text-link" href="backstage-setlist-muse-prompts.txt">コピー用の指示文をテキストで開く ↗</a></div>
-<a class="btn" aria-label="Muse活用ガイドのPDFをダウンロード" href="backstage-setlist-muse-guide.pdf" download="backstage-setlist-muse-guide.pdf"><svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>PDFをダウンロード</a>
+<div><h3>Muse活用ガイド｜第3回の4通と7つの活用例</h3>
+<p class="note">Googleスプレッドシートに保存した公演をMuseのVMで調整する手順と、各段階での確認ポイントを掲載。選曲・配布前の点検・投稿文など、目的別の7例も収録しました。<br>PDF・A5判・全18ページ・約1.4MB</p>
+<div class="muse-files"><a href="#muse-prompts">第3回の4通をコピーする ↑</a><a href="backstage-setlist-muse-prompts.txt">目的別の7例をテキストで開く ↗</a></div></div>
+<a class="btn" aria-label="Muse活用ガイドのPDFをダウンロード" href="backstage-setlist-muse-guide.pdf?v=6f03e7dfe1" download="backstage-setlist-muse-guide.pdf"><svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>PDFをダウンロード</a>
 </div></section>
 <section class="section split" id="roles">
 <div><div class="tag">WORKFLOW</div><h2>使う人に合わせて<br>画面を選ぶ。</h2><p class="copy">公演履歴からモードを切り替えられます。変わるのは表示する機能です。Googleの共有権限は変わりません。</p></div>
@@ -362,7 +664,7 @@ html:has(#lesson-player[open]){overflow:hidden}
 <article><h3>Muse・検証</h3><p>外部のAIアシスタント「Muse」を利用する場合は、次のような作業を依頼できます。</p>
 <ul><li>持ち時間と必須曲をもとに曲順を提案する</li><li>「1. 曲名」の形式で、曲順とMCを一括入力できる下書きを作る</li><li>持ち時間の変更前・変更後・MC短縮後の余裕を比べる</li><li>保存前に、公演IDの一致と新規登録の可否を分けて確認する</li><li>配布前の確認項目や終演後の投稿文をまとめる</li></ul>
 <div class="sample"><strong>Museへの依頼例</strong><p>「持ち時間は30分。SEは30秒、MCは合計2分です。次に渡す曲名と演奏時間から、1分以上の余裕が残る曲順を2案作ってください。提案だけで、保存や共有はしないでください。」</p></div>
-<div class="muse-files"><a href="backstage-setlist-muse-guide.pdf" download="backstage-setlist-muse-guide.pdf">Muse活用ガイドをダウンロード（PDF）</a><a href="backstage-setlist-muse-prompts.txt">7つの指示文を開く ↗</a></div></article>
+<div class="muse-files"><a href="#muse-prompts">第3回の4通をコピーする ↑</a><a href="backstage-setlist-muse-guide.pdf?v=6f03e7dfe1" download="backstage-setlist-muse-guide.pdf">Muse活用ガイドをダウンロード（PDF）</a><a href="backstage-setlist-muse-prompts.txt">目的別の7例を開く ↗</a></div></article>
 </div></section>
 <section class="section split" id="faq"><div><div class="tag">FAQ</div><h2>よくある質問</h2></div>
 <div>
@@ -488,6 +790,114 @@ render();
     screen.replaceChildren();
     previous?.focus({preventScroll:true});
   });
+})();
+</script>
+<script>
+(() => {
+  const root = document.getElementById('muse-prompts');
+  const lists = [...root.querySelectorAll('.vm-list')];
+  const toggles = [...root.querySelectorAll('[data-case]')];
+  const inputs = [...root.querySelectorAll('.vm-editor input')];
+  const editor = root.querySelector('.vm-editor');
+  const live = root.querySelector('.vm-live');
+  const originals = [...root.querySelectorAll('.vm-text')].map(el => [el,el.textContent]);
+  const copies = [...root.querySelectorAll('.vm-copy')];
+  let lastCopy = 0;
+  let clearTimer;
+  function resetNotice() {
+    ++lastCopy;
+    clearTimeout(clearTimer);
+    live.textContent = '';
+    copies.forEach(b => {
+      b.removeAttribute('data-ok');
+      b.querySelector('span').textContent = 'コピー';
+    });
+    root.querySelectorAll('.vm-manual').forEach(n => { n.hidden = true; });
+  }
+  // 一度だけ置換して、入力値に他の例示名が含まれてもそれを再置換しない。
+  const fields = new Map(inputs.map(el => [el.placeholder, el]));
+  const words = [...fields.keys()].sort((a,b) => b.length-a.length)
+    .map(word => word.replace(/[.*+?^$(){}|[\]\\]/g, '\\$&'));
+  const parts = new RegExp(words.join('|'),'g');
+  function fill() {
+    resetNotice();
+    for (const [el,source] of originals) {
+      el.textContent = source.replace(parts, token => fields.get(token).value.trim() || token);
+    }
+    root.querySelector('.vm-changed').hidden = !inputs.some(input=>input.value.trim());
+  }
+  editor.addEventListener('input',fill);
+  editor.querySelector('.vm-reset').addEventListener('click',() => {
+    for (const el of inputs) el.value = '';
+    fill();
+    live.textContent = '教材の例に戻しました。';
+  });
+  function show(name) {
+    resetNotice();
+    lists.forEach(el => { el.hidden = el.dataset.list !== name; });
+    toggles.forEach(el => el.setAttribute('aria-pressed',String(el.dataset.case === name)));
+    root.querySelectorAll('[data-for]').forEach(el => { el.hidden = el.dataset.for !== name; });
+  }
+  function goToPart() {
+    const found = location.hash.match(/^#muse-(test|video)-([1-4])$/);
+    if (!found) return;
+    show(found[1]);
+    const target = document.getElementById(found[0].slice(1));
+    target.querySelector('details').open = true;
+    requestAnimationFrame(() => target.scrollIntoView({block:'start',behavior:'instant'}));
+  }
+  for (const b of toggles) b.addEventListener('click',() => {
+    show(b.dataset.case);
+    if (/^#muse-(test|video)-[1-4]$/.test(location.hash)) history.replaceState(null,'','#muse-prompts');
+  });
+  window.addEventListener('hashchange',goToPart);
+  for (const b of copies) {
+    b.hidden = false;
+    b.addEventListener('click', async () => {
+      resetNotice();
+      const invalid = inputs.find(el => !el.validity.valid);
+      if (invalid) {
+        editor.open = true;
+        invalid.focus();
+        invalid.reportValidity();
+        return;
+      }
+      const n = lastCopy;
+      const card = b.closest('.vm-card');
+      const text = card.querySelector('.vm-text');
+      let copied = false;
+      try {
+        await navigator.clipboard.writeText(text.textContent);
+        copied = true;
+      } catch (_) {
+        if (n !== lastCopy) return;
+        // クリップボードが許可されない場合は対象の本文だけを選択。
+        card.querySelector('details').open = true;
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        const range = document.createRange();
+        range.selectNodeContents(text);
+        selection.addRange(range);
+        try { copied = document.execCommand('copy'); } catch (_) {}
+        if (copied) selection.removeAllRanges();
+      }
+      if (n !== lastCopy) return;
+      if (copied) {
+        b.dataset.ok = 'yes';
+        b.querySelector('span').textContent = 'コピー済み';
+        live.textContent = b.dataset.step+'通目をコピーしました。';
+        clearTimer = setTimeout(resetNotice,3500);
+      } else {
+        card.querySelector('.vm-manual').hidden = false;
+        live.textContent = '自動コピーできませんでした。本文を手動でコピーしてください。';
+      }
+    });
+  }
+  root.querySelectorAll('[data-enhance]').forEach(el=>{ el.hidden=false; });
+  root.querySelectorAll('.vm-case-title').forEach(el=>{ el.hidden=true; });
+  fill();
+  show('test');
+  goToPart();
 })();
 </script>
 </body>
